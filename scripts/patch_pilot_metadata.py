@@ -7,9 +7,27 @@ The host repository and host benchmark files remain completely untouched.
 
 import json
 import os
+import re
 import sys
 
 DEFAULT_TARGET = "/SoK-main/Vul4C_Src/Vul4C.json"
+_SANITIZER_RE = re.compile(r"\s*-fsanitize=[^\s\"']+")
+
+
+def _strip_sanitizers(cmd: str) -> str:
+    return re.sub(r"\s{2,}", " ", _SANITIZER_RE.sub("", cmd)).strip()
+
+
+def _extract_sanitizers(cmd: str) -> str:
+    found = []
+    for tok in re.findall(r"-fsanitize=[^\s\"']+", cmd):
+        if tok not in found:
+            found.append(tok)
+    return " ".join(found)
+
+
+def _cap_jobs(cmd: str, jobs: int = 2) -> str:
+    return re.sub(r"-j\d+", f"-j{jobs}", cmd)
 
 
 def patch_metadata(target_path: str = DEFAULT_TARGET) -> None:
@@ -19,67 +37,71 @@ def patch_metadata(target_path: str = DEFAULT_TARGET) -> None:
     with open(target_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    # 1. elfutils/CVE-2017-7607
-    # Remove ASAN from ./configure (avoids conftest hang in WSL Docker).
-    # Keep ASAN in make build (preserves vulnerability reproduction).
-    if "CVE-2017-7607" in data:
-        data["CVE-2017-7607"]["compile_command"] = [
+    # 1. elfutils (all cases): remove ASAN from ./configure (avoids conftest hang in WSL Docker)
+    #    and keep ASAN only on make -j2; strip ASAN from compile_command_no_flags.
+    for cve, entry in data.items():
+        if entry.get("project") != "elfutils":
+            continue
+        entry["compile_command"] = [
             "make clean",
             './configure --enable-shared=no CFLAGS="-Wno-error -g" CXXFLAGS="-Wno-error -g"',
             'make CFLAGS="-Wno-error -fsanitize=address -fno-omit-frame-pointer -g" '
             'CXXFLAGS="-Wno-error -fsanitize=address -fno-omit-frame-pointer -g" '
             'LDFLAGS="-fsanitize=address -fno-omit-frame-pointer" -j2',
         ]
-        data["CVE-2017-7607"]["compile_command_no_flags"] = [
+        entry["compile_command_no_flags"] = [
             "make clean",
             './configure --enable-shared=no CFLAGS="-Wno-error -g" CXXFLAGS="-Wno-error -g"',
             "make -j2",
         ]
 
-    # 2. binutils/CVE-2017-14729
-    # - Top-level ./configure with clean CFLAGS/CXXFLAGS (no ASAN/UBSAN).
-    # - Run 'make configure-host' before make to configure all subdirectories
-    #   (libiberty, intl, bfd, opcodes, binutils, etc.) cleanly upfront.
-    #   This prevents nested sub-configure scripts from inheriting ASAN/UBSAN
-    #   from the parent make and hanging on conftest checks.
-    # - Instrumented make passes ASAN and UBSAN to build objects/executables with -j2.
-    # - compile_command_no_flags builds without sanitizers with -j2.
-    if "CVE-2017-14729" in data:
-        bin_cflags = "-DFORTIFY_SOURCE=2 -fstack-protector-all -fno-omit-frame-pointer -g -Wno-error"
-        bin_configure_clean = (
-            f"ASAN_OPTIONS=detect_leaks=0 CC=gcc CXX=g++ "
-            f'CFLAGS="{bin_cflags}" '
-            f'CXXFLAGS="{bin_cflags}" '
-            f"./configure --disable-shared --disable-gdb --disable-libdecnumber --disable-readline --disable-sim "
-            f"LIBS='-ldl -lutil'"
-        )
-        bin_make_instrumented = (
-            'make CFLAGS="-ldl -lutil -fsanitize=address -fsanitize=undefined -g" '
-            'CXXFLAGS="-fsanitize=address -fsanitize=undefined -ldl -lutil -g" '
-            'LDFLAGS=" -ldl -lutil -fsanitize=address -fsanitize=undefined" -j2'
-        )
-        data["CVE-2017-14729"]["compile_command"] = [
-            "make clean",
-            bin_configure_clean,
-            "make configure-host",
-            bin_make_instrumented,
+    # 2. binutils (all cases):
+    #    - Clean ./configure (no ASAN/UBSAN) + upfront `make configure-host` so nested
+    #      sub-configures (intl, libiberty, bfd, etc.) never hang on ASAN conftests.
+    #    - Pass original sanitizer flags only during `make -j2`.
+    #    - Strip sanitizer flags from compile_command_no_flags and ensure detect_leaks=0 on tests.
+    bin_cflags = "-DFORTIFY_SOURCE=2 -fstack-protector-all -fno-omit-frame-pointer -g -Wno-error"
+    bin_configure_clean = (
+        f"ASAN_OPTIONS=detect_leaks=0 CC=gcc CXX=g++ "
+        f'CFLAGS="{bin_cflags}" '
+        f'CXXFLAGS="{bin_cflags}" '
+        f"./configure --disable-shared --disable-gdb --disable-libdecnumber --disable-readline --disable-sim "
+        f"LIBS='-ldl -lutil'"
+    )
+    for cve, entry in data.items():
+        if entry.get("project") != "binutils":
+            continue
+        orig_compile = entry.get("compile_command", [])
+        sans = _extract_sanitizers(" ".join(orig_compile)) or "-fsanitize=address -fsanitize=undefined"
+        tail_cmds = [c for c in orig_compile if c.startswith("cp ")]
+        make_cmds = [c for c in orig_compile if "make " in c and c != "make clean"]
+        has_explicit_make_cflags = any("CFLAGS=" in c for c in make_cmds)
+        if has_explicit_make_cflags:
+            patched_make = [_cap_jobs(c, 2) for c in make_cmds]
+        else:
+            patched_make = [
+                f'ASAN_OPTIONS=detect_leaks=0 make CFLAGS="-ldl -lutil {sans} -g" '
+                f'CXXFLAGS="{sans} -ldl -lutil -g" LDFLAGS=" -ldl -lutil {sans}" -j2'
+            ]
+        entry["compile_command"] = ["make clean", bin_configure_clean, "make configure-host"] + patched_make + tail_cmds
+        entry["compile_command_no_flags"] = ["make clean", bin_configure_clean, "make configure-host", "make -j2"] + tail_cmds
+        tcmds = entry.get("test_command") or []
+        entry["test_command"] = [
+            c if "ASAN_OPTIONS=" in c else f"ASAN_OPTIONS=detect_leaks=0 {c}"
+            for c in tcmds
         ]
-        data["CVE-2017-14729"]["compile_command_no_flags"] = [
-            "make clean",
-            bin_configure_clean,
-            "make configure-host",
-            "make -j2",
-        ]
-        # Exploit reproduction: disable LeakSanitizer for nm-new execution to avoid false-negative crash detection.
-        # Genuine memory errors (heap-buffer-overflow) still trigger AddressSanitizer aborts.
-        data["CVE-2017-14729"]["test_command"] = [
-            "ASAN_OPTIONS=detect_leaks=0 ./binutils/nm-new -A -a -l -S -s --special-syms --synthetic --with-symbol-versions -D ../VUL4C/exploit"
-        ]
+
+    # 3. jasper / imagemagick / libdwarf: strip -fsanitize from compile_command_no_flags and cap -j2
+    for cve, entry in data.items():
+        if entry.get("project") in ("jasper", "imagemagick", "libdwarf"):
+            nof = entry.get("compile_command_no_flags") or []
+            entry["compile_command_no_flags"] = [_cap_jobs(_strip_sanitizers(c), 2) for c in nof]
+            entry["compile_command"] = [_cap_jobs(c, 2) for c in entry.get("compile_command", [])]
 
     with open(target_path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)
 
-    print(f"[OK] Patched {target_path} successfully for pilot.")
+    print(f"[OK] Patched {target_path} successfully.")
 
 
 if __name__ == "__main__":

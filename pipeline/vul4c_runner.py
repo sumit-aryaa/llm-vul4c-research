@@ -84,7 +84,9 @@ class SandboxConfig:
     cpus: Optional[str] = "2"
     memory: Optional[str] = "6g"
     run_tests: bool = True
-    shell: str = "bash -lc"
+    shell: str = "setarch x86_64 -R bash -lc"
+    security_opt: Optional[str] = "seccomp=unconfined"
+    env: Dict[str, str] = field(default_factory=lambda: {"ASAN_OPTIONS": "detect_leaks=0"})
     commands: Dict[str, str] = field(default_factory=lambda: dict(DEFAULT_COMMANDS))
     timeouts: Dict[str, int] = field(default_factory=lambda: dict(DEFAULT_TIMEOUTS))
     crash_patterns: List[str] = field(default_factory=lambda: list(DEFAULT_CRASH_PATTERNS))
@@ -97,6 +99,8 @@ class SandboxConfig:
                 cfg.commands.update(value)
             elif key == "timeouts":
                 cfg.timeouts.update(value)
+            elif key == "env":
+                cfg.env.update(value or {})
             elif hasattr(cfg, key):
                 setattr(cfg, key, value)
         return cfg
@@ -259,8 +263,12 @@ class CaseSandbox:
             args += ["--cpus", str(self.cfg.cpus)]
         if self.cfg.memory:
             args += ["--memory", str(self.cfg.memory)]
+        if self.cfg.security_opt:
+            args += ["--security-opt", self.cfg.security_opt]
         for m in self.cfg.mounts:
             args += ["-v", m]
+        for k, v in self.cfg.env.items():
+            args += ["-e", f"{k}={v}"]
         args += [self.cfg.image, "sleep", "infinity"]
         res = self._docker(args, self.cfg.timeouts["misc"])
         if res.exit_code != 0:
