@@ -14,6 +14,27 @@ PrimeVul / MegaVul pairs ──► training/build_finetune_dataset.py ──► 
                                          pipeline/run_experiment.py (same prompts, same cases)
 ```
 
+## Running it on Kaggle (free GPU)
+
+`notebooks/kaggle_finetune.ipynb` runs steps 1–4 below on a free Kaggle T4, with no setup beyond uploading the benchmark:
+
+1. Kaggle **Settings → Phone verification** (unlocks GPU and internet).
+2. **Datasets → New dataset**: upload `dataset/vul4c_sources_only.tar.gz` (it holds `Vul4C-Benchmark/` and `Vul4C_Src/`). Keep it private.
+3. **Create → New notebook → File → Import notebook**, and import `notebooks/kaggle_finetune.ipynb` (or its GitHub link). **Add Input** → the benchmark dataset. **Settings → Accelerator: GPU T4 x2, Internet: on.**
+4. Set `MODE` in the first code cell and click **Save Version → Save & Run All (Commit)**. It runs in the background for up to 12 hours.
+
+| `MODE` | What it does | Time on a T4 (estimate) |
+|---|---|---|
+| `trial` | Builds the dataset, trains on 2,000 examples into `ckpt/<run>-trial`. Check that the loss goes down and note the time per step. | ~1 hour |
+| `train` | Full training into `ckpt/<run>`. Stops itself after `TIME_BUDGET_HOURS` and keeps its checkpoints. | one or more runs |
+| `generate` | Detection and repair answers on all Vul4C cases for the base model and the fine-tuned model, both through `hf_local`, repair prompt `v1`. | several hours |
+
+To continue an unfinished `train` or `generate` run: **Add Input → Your Work →** the previous version of the notebook, then run again. Checkpoints, the built dataset and finished answers in the inputs are picked up automatically. Training resumes from the newest checkpoint, and generation skips answers already done.
+
+Afterwards, download `results/<experiment>/generations.jsonl` from the last version's output, put it in `results/<experiment>/` on the WSL machine, and run the Docker `evaluate` and `report` stages there, as for the other baselines. Each run writes `run_info_<mode>.json` with the repository commit, GPU and PrimeVul file hashes; keep these for the paper.
+
+The notebook downloads PrimeVul from the Hugging Face mirror `colin/PrimeVul`. To use another copy, add a Kaggle dataset holding `primevul_train_paired.jsonl` and `primevul_valid_paired.jsonl` as an input; files found in the inputs are used instead of the download.
+
 ## 1. Get the training data
 
 The recommended source is **PrimeVul (paired)**: about 5,480 vulnerable/fixed function pairs in C/C++, with CWE and CVE labels. The paired files are `primevul_train_paired.jsonl` and `primevul_valid_paired.jsonl`. Download them from the PrimeVul GitHub repository (DLVulDet/PrimeVul), which links to the data, or from a Hugging Face mirror.
