@@ -138,6 +138,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     default=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
     ap.add_argument("--max-train-examples", type=int)
     ap.add_argument("--gradient-checkpointing", action="store_true")
+    ap.add_argument("--save-steps", type=int, default=0, help="If >0, save checkpoints every N steps instead of per epoch")
+    ap.add_argument("--resume", action="store_true", help="Resume from latest checkpoint-* inside --output if present")
     ap.add_argument("--merge", action="store_true", help="Also save a merged full model (for Ollama/GGUF export)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--dry-run", action="store_true", help="Only tokenize and report lengths")
@@ -198,20 +200,55 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     steps_per_epoch = math.ceil(len(train_enc) / (args.batch_size * args.grad_accum))
     total_steps = max(1, math.ceil(steps_per_epoch * args.epochs))
+    save_kwargs = (
+        {"save_strategy": "steps", "save_steps": args.save_steps}
+        if args.save_steps > 0
+        else {"save_strategy": "epoch"}
+    )
     targs = TrainingArguments(**_training_kwargs(TrainingArguments, dict(
         output_dir=args.output, num_train_epochs=args.epochs, learning_rate=args.lr,
         per_device_train_batch_size=args.batch_size, per_device_eval_batch_size=args.batch_size,
         gradient_accumulation_steps=args.grad_accum, lr_scheduler_type="cosine",
         warmup_steps=max(1, int(0.03 * total_steps)),
-        logging_steps=max(1, steps_per_epoch // 20), save_strategy="epoch",
+        logging_steps=max(1, steps_per_epoch // 20), **save_kwargs,
         eval_strategy="epoch" if valid_enc else "no", save_total_limit=2,
+        prediction_loss_only=True,
         bf16=bf16, fp16=not bf16 and torch.cuda.is_available(), report_to=[], seed=args.seed,
         gradient_checkpointing=args.gradient_checkpointing and not args.qlora,
         remove_unused_columns=False,
     )))
-    trainer = Trainer(model=model, args=targs, train_dataset=train_enc, eval_dataset=valid_enc or None,
-                      data_collator=PadCollator(tokenizer.pad_token_id))
-    result = trainer.train()
+    class MaskedLossTrainer(Trainer):
+        """Compute cross-entropy only on supervised tokens to avoid huge fp32 logit buffers."""
+
+        def __init__(self, *t_args, **t_kwargs):
+            super().__init__(*t_args, **t_kwargs)
+            self.model_accepts_loss_kwargs = False
+
+        def compute_loss(self, m, inputs, return_outputs=False, num_items_in_batch=None):
+            import torch.nn.functional as F
+
+            labels = inputs["labels"]
+            outputs = m(input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"], use_cache=False)
+            logits = outputs.logits
+            shift_logits = logits[..., :-1, :]
+            shift_labels = labels[..., 1:]
+            mask = shift_labels != IGNORE_INDEX
+            if mask.any():
+                loss = F.cross_entropy(shift_logits[mask].float(), shift_labels[mask])
+            else:
+                loss = shift_logits[..., 0].sum() * 0.0
+            return (loss, outputs) if return_outputs else loss
+
+    trainer = MaskedLossTrainer(model=model, args=targs, train_dataset=train_enc, eval_dataset=valid_enc or None,
+                                data_collator=PadCollator(tokenizer.pad_token_id))
+    resume_ckpt = None
+    if args.resume and Path(args.output).exists():
+        from transformers.trainer_utils import get_last_checkpoint
+
+        resume_ckpt = get_last_checkpoint(args.output)
+        if resume_ckpt:
+            print(f"Resuming training from checkpoint: {resume_ckpt}", flush=True)
+    result = trainer.train(resume_from_checkpoint=resume_ckpt)
     out = Path(args.output)
     model.save_pretrained(out)
     tokenizer.save_pretrained(out)
