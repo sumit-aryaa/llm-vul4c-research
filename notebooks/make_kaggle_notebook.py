@@ -77,6 +77,8 @@ commit = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], 
 print("repository commit:", commit)
 
 run(f"{sys.executable} -m pip install -q peft", check=False)
+# Kaggle preinstalls an old torchao; recent peft refuses to load next to it, and it is not needed here.
+run(f"{sys.executable} -m pip uninstall -y -q torchao", check=False)
 import torch
 gpus = torch.cuda.device_count()
 print("GPUs:", [torch.cuda.get_device_name(i) for i in range(gpus)] or "none (CPU only)")
