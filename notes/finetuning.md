@@ -19,8 +19,8 @@ PrimeVul / MegaVul pairs ──► training/build_finetune_dataset.py ──► 
 `notebooks/kaggle_finetune.ipynb` runs steps 1–4 below on a free Kaggle T4, with no setup beyond uploading the benchmark:
 
 1. Kaggle **Settings → Phone verification** (unlocks GPU and internet).
-2. **Datasets → New dataset**: upload `dataset/vul4c_sources_only.tar.gz` (it holds `Vul4C-Benchmark/` and `Vul4C_Src/`). Keep it private.
-3. **Create → New notebook → File → Import notebook**, and import `notebooks/kaggle_finetune.ipynb` (or its GitHub link). **Add Input** → the benchmark dataset. **Settings → Accelerator: GPU T4 x2, Internet: on.**
+2. The notebook downloads the benchmark from the official Vul4C repository (`SoK-Vul4C/SoK`, pinned to commit `88676eb`). Its `Vul4C-Benchmark/` and `Vul4C_Src/` match `dataset/vul4c_sources_only.tar.gz` (the official copy also has the exploit files). To use your own copy, add it as an input.
+3. **Create → New notebook → File → Import notebook**, and import `notebooks/kaggle_finetune.ipynb` (or its GitHub link). **Settings → Accelerator: GPU T4 x2, Internet: on.**
 4. Set `MODE` in the first code cell and click **Save Version → Save & Run All (Commit)**. It runs in the background for up to 12 hours.
 
 | `MODE` | What it does | Time on a T4 (estimate) |
