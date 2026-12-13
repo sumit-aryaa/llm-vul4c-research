@@ -38,6 +38,8 @@ TIME_BUDGET_HOURS = 11.0                    # stop before Kaggle's 12-hour limit
 SAVE_STEPS = 100                            # checkpoint every N optimizer steps
 TRIAL_EXAMPLES = 2000
 QLORA = False                               # True for the 7B model (4-bit)
+PRIMEVUL_DETECTION = True                   # generate: also run detection on PrimeVul's test split
+PRIMEVUL_MAX_PAIRS = None                   # e.g. 300 to cap it; the same pairs are picked every time
 REPO_URL = "https://github.com/sumit-aryaa/llm-vul4c-research.git"
 REPO_REF = "main"
 PRIMEVUL_URL = "https://huggingface.co/datasets/colin/PrimeVul/resolve/main/"
@@ -47,7 +49,7 @@ VUL4C_COMMIT = "88676eb20acfd6dee7678a4614944d3b5f323638"
 '''))
 
 cells.append(code('''# ---- Setup: paths, repository, packages ------------------------------------------
-import glob, hashlib, json, os, shutil, subprocess, sys, tarfile, zipfile
+import glob, hashlib, json, os, shutil, subprocess, sys, tarfile, time, zipfile
 from pathlib import Path
 
 INPUT = Path(os.environ.get("KAGGLE_INPUT_DIR", "/kaggle/input"))
@@ -140,6 +142,7 @@ def restore(sub):
 
 restore(f"ckpt/{RUN_NAME}")
 restore(f"results/{EXPERIMENT_NAME}")
+restore("results/primevul_detection")
 restore("data/finetune")
 ADAPTER = WORK / "ckpt" / RUN_NAME
 finished = (ADAPTER / "training_run.json").exists() and (ADAPTER / "adapter_model.safetensors").exists()
@@ -189,6 +192,7 @@ if MODE in ("trial", "train"):
 '''))
 
 cells.append(code('''# ---- Generate answers on Vul4C: base model and fine-tuned model -------------------------
+GEN_START = time.time()
 if MODE == "generate":
     if not finished:
         raise SystemExit("No finished adapter in ckpt/%s. Run MODE='train' until it reports "
@@ -218,6 +222,38 @@ if MODE == "generate":
     print(f"\\n{n} of {expected} answers generated ({n_cases} cases) ->", gens)
     if n < expected:
         print("Not finished: add this version's output as an input and run MODE='generate' again.")
+'''))
+
+cells.append(code('''# ---- Second detection benchmark: PrimeVul's held-out test split ------------------------
+# Same detection prompt as Vul4C, both versions of each pair, base and fine-tuned model.
+# The test split was never used for training (that used the train and valid files).
+if MODE == "generate" and PRIMEVUL_DETECTION:
+    remaining = TIME_BUDGET_HOURS - (time.time() - GEN_START) / 3600
+    if n < expected:
+        print("PrimeVul detection skipped: finish the Vul4C answers first.")
+    elif remaining < 0.5:
+        print("PrimeVul detection skipped: too little time left; run MODE='generate' again.")
+    else:
+        pv = SCRATCH / "primevul"; pv.mkdir(exist_ok=True)
+        test_file = "primevul_test_paired.jsonl"
+        local = list(INPUT.rglob(test_file))
+        if local:
+            shutil.copy(local[0], pv / test_file)
+        elif not (pv / test_file).exists():
+            run(f"wget -q -O {pv / test_file} {PRIMEVUL_URL}{test_file}")
+        run_info["primevul_test_sha256"] = hashlib.sha256((pv / test_file).read_bytes()).hexdigest()
+        extra = f" --vul4c-dataset-json {VUL4C_JSON}" if VUL4C_JSON else ""
+        extra += f" --max-pairs {PRIMEVUL_MAX_PAIRS}" if PRIMEVUL_MAX_PAIRS else ""
+        pv_out = WORK / "results" / "primevul_detection"
+        rc2 = run(f"{sys.executable} scripts/eval_primevul_detection.py --config {cfg_path} "
+                  f"--input {pv / test_file} --models {BASE_NAME} {LORA_NAME} --vul4c-root {BENCH}{extra} "
+                  f"--out {pv_out}", timeout_h=remaining, check=False, env=GPU_ENV)
+        run_info["primevul_exit_code"] = rc2
+        if (pv_out / "report.md").exists():
+            print((pv_out / "report.md").read_text()[:3000])
+        if rc2 != 0:
+            print("PrimeVul detection not finished: add this version's output as an input and run "
+                  "MODE='generate' again; finished answers are kept.")
 '''))
 
 cells.append(code('''# ---- Record what this run did -------------------------------------------------------
