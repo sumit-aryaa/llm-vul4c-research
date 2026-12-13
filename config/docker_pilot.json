@@ -1,14 +1,15 @@
 {
-  "experiment_name": "docker_pilot_retry6",
+  "experiment_name": "docker_pilot",
   "output_dir": "results",
-  "benchmark_root": "/home/rohit_kumawat/SoK/Vul4C-Benchmark",
-  "vul4c_dataset_json": "/home/rohit_kumawat/SoK/Vul4C_Src/Vul4C.json",
+  "benchmark_root": null,
+  "vul4c_dataset_json": null,
   "cases": [
     "audiofile/CVE-2017-6832",
     "bento4/CVE-2017-14638",
     "binutils/CVE-2017-14729",
     "elfutils/CVE-2017-7607",
-    "gilcc/CVE-2020-21572"
+    "gilcc/CVE-2020-21572",
+    "binutils/CVE-2017-15023"
   ],
   "max_cases": null,
   "tasks": [
@@ -95,4 +96,3 @@
     }
   ]
 }
-

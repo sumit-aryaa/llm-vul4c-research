@@ -67,14 +67,19 @@ All models in one comparison must use the same version. Results from `v1` and `v
 
 ### Deviations from the Vul4C build recipe
 
-`scripts/patch_pilot_metadata.py` runs inside the container before checkout and changes the build commands of two cases. Under WSL Docker their `./configure` scripts hung when the sanitizers were active during configuration.
+`scripts/patch_pilot_metadata.py` runs inside the container before checkout and changes the build and test commands of 47 entries. Under WSL Docker, several `./configure` scripts hung when the sanitizers were active during configuration, and some test suites fail with sanitizers on.
 
-| Case | Change |
+| Project (entries) | Change |
 |---|---|
-| elfutils / CVE-2017-7607 | `./configure` runs without AddressSanitizer. `make` still builds with AddressSanitizer. |
-| binutils / CVE-2017-14729 | `./configure` runs without sanitizers, then `make configure-host`, then `make` with AddressSanitizer and UndefinedBehaviorSanitizer. The exploit command sets `ASAN_OPTIONS=detect_leaks=0`. |
+| elfutils (5) | `./configure` runs without AddressSanitizer; `make` still builds with AddressSanitizer. The no-flags build has no sanitizers. |
+| binutils (18) | `./configure` runs without sanitizers, then `make configure-host`, then `make` with the case's original sanitizer flags. For 5 cases whose original `make` had no `CFLAGS` (CVE-2017-14940, 9040, 15024, 14745, 10372), `make` gets `CFLAGS="-ldl -lutil <sanitizers> -g"`, which drops `-Wno-error`, `-fstack-protector-all` and `-fno-omit-frame-pointer` from the original configure flags. Exploit commands run with `ASAN_OPTIONS=detect_leaks=0`, except CVE-2017-15023 (below). |
+| jasper (17), imagemagick (4), libdwarf (3) | Sanitizers are removed from the no-flags build used for the test suite, as the Vul4C README intends. Parallel make is capped at `-j2`. |
 
-The change applies to the unpatched build, the human fix and every model's patch alike, so calibration and all models see the same build. The host copy of the benchmark is not modified. Both `config/experiment.json` and `config/docker_pilot.json` apply it. Report these two cases as deviations in the paper.
+The sandbox also changes how every command runs (`pipeline/vul4c_runner.py`): commands run under `setarch x86_64 -R` (address randomisation off; older AddressSanitizer builds fail on newer kernels) with `--security-opt seccomp=unconfined`, and with `ASAN_OPTIONS=detect_leaks=0` by default, so a memory leak alone does not count as a crash.
+
+**Leak-only case.** The proof-of-concept of binutils CVE-2017-15023 shows up only as a LeakSanitizer report. Its exploit command therefore runs with `ASAN_OPTIONS=detect_leaks=1`; with leak detection off it could never reproduce and would drop out of calibration. Leaks introduced by model patches elsewhere are not detected dynamically.
+
+All of this applies to the unpatched build, the human fix and every model's patch alike, so calibration and all models see the same build. The host copy of the benchmark is not modified. Both `config/experiment.json` and `config/docker_pilot.json` apply it. Report these changes as deviations from Vul4C in the paper.
 
 ## How patches are applied (and why not `vul4c apply`)
 
