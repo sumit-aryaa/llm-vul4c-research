@@ -27,7 +27,7 @@ PrimeVul / MegaVul pairs ──► training/build_finetune_dataset.py ──► 
 |---|---|---|
 | `trial` | Builds the dataset, trains on 2,000 examples into `ckpt/<run>-trial`. Check that the loss goes down and note the time per step. | ~1 hour |
 | `train` | Full training into `ckpt/<run>`. Stops itself after `TIME_BUDGET_HOURS` and keeps its checkpoints. | one or more runs |
-| `generate` | Detection and repair answers on all Vul4C cases for the base model and the fine-tuned model, both through `hf_local`, repair prompt `v1`. | several hours |
+| `generate` | Detection and repair answers on all Vul4C cases for the base model and the fine-tuned model, both through `hf_local`, repair prompt `v1`. Then detection on PrimeVul's held-out test split for both models (`PRIMEVUL_DETECTION`, results in `results/primevul_detection/`). | several hours |
 
 To continue an unfinished `train` or `generate` run: **Add Input → Your Work →** the previous version of the notebook, then run again. Checkpoints, the built dataset and finished answers in the inputs are picked up automatically. Training resumes from the newest checkpoint, and generation skips answers already done.
 
