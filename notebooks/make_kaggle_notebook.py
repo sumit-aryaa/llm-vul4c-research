@@ -16,8 +16,8 @@ The Docker evaluation of those answers runs afterwards on the WSL machine, like 
 
 ## Before the first run
 1. Kaggle **Settings → Phone verification** (needed for GPU and internet).
-2. **Upload the benchmark** as a private Kaggle dataset: *Datasets → New dataset* → upload `dataset/vul4c_sources_only.tar.gz` from the repo folder (it holds `Vul4C-Benchmark/` and `Vul4C_Src/`). Kaggle may unpack it; this notebook finds it either way.
-3. In this notebook: **Add Input** → your benchmark dataset. **Settings → Accelerator: GPU T4 x2, Internet: on.**
+2. The benchmark is downloaded from the official Vul4C repository (`SoK-Vul4C/SoK`, pinned commit). To use your own copy instead, add it as an input (a folder or `vul4c_sources_only.tar.gz`); an input is used first.
+3. **Settings → Accelerator: GPU T4 x2, Internet: on.**
 
 ## How to run
 * Set `MODE` and the other settings in the next cell.
@@ -41,6 +41,9 @@ QLORA = False                               # True for the 7B model (4-bit)
 REPO_URL = "https://github.com/sumit-aryaa/llm-vul4c-research.git"
 REPO_REF = "main"
 PRIMEVUL_URL = "https://huggingface.co/datasets/colin/PrimeVul/resolve/main/"
+# Used when no benchmark is attached as an input: the official Vul4C repository, pinned.
+VUL4C_REPO = "https://github.com/SoK-Vul4C/SoK.git"
+VUL4C_COMMIT = "88676eb20acfd6dee7678a4614944d3b5f323638"
 '''))
 
 cells.append(code('''# ---- Setup: paths, repository, packages ------------------------------------------
@@ -74,6 +77,8 @@ commit = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], 
 print("repository commit:", commit)
 
 run(f"{sys.executable} -m pip install -q peft", check=False)
+# Kaggle preinstalls an old torchao; recent peft refuses to load next to it, and it is not needed here.
+run(f"{sys.executable} -m pip uninstall -y -q torchao", check=False)
 import torch
 gpus = torch.cuda.device_count()
 print("GPUs:", [torch.cuda.get_device_name(i) for i in range(gpus)] or "none (CPU only)")
@@ -103,7 +108,14 @@ def find_benchmark():
         hits = [d for d in out.rglob("Vul4C-Benchmark") if d.is_dir()]
         if hits:
             return hits[0]
-    raise SystemExit("Vul4C-Benchmark not found. Add your benchmark dataset with 'Add Input'.")
+    # Nothing attached: download Vul4C-Benchmark and Vul4C_Src from the official repository.
+    out = SCRATCH / "SoK"
+    if not (out / "Vul4C-Benchmark").exists():
+        run(f"git clone --quiet --filter=blob:none --sparse --no-checkout {VUL4C_REPO} {out}")
+        run(f"git -C {out} sparse-checkout set Vul4C-Benchmark Vul4C_Src")
+        run(f"git -C {out} checkout --quiet {VUL4C_COMMIT}")
+    run_info["vul4c_source"] = f"{VUL4C_REPO}@{VUL4C_COMMIT}"
+    return out / "Vul4C-Benchmark"
 
 BENCH = find_benchmark()
 VUL4C_JSON = BENCH.parent / "Vul4C_Src" / "Vul4C.json"
