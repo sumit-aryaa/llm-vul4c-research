@@ -21,7 +21,7 @@ Repair (only cases whose calibration succeeded count for dynamic metrics):
 """
 
 from collections import defaultdict
-from math import comb
+from math import comb, sqrt
 import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
@@ -57,6 +57,21 @@ def cwe_family(num: Optional[int]) -> Optional[str]:
 
 def _rate(num: int, den: int) -> Optional[float]:
     return round(num / den, 4) if den else None
+
+
+def wilson_ci(k: int, n: int, z: float = 1.959964) -> Optional[Tuple[float, float]]:
+    """95% Wilson score interval for k successes out of n (None when n is 0).
+
+    Unlike the normal approximation it stays inside [0, 1] and behaves well for small n
+    and for rates near 0% or 100%, which is the usual situation on Vul4C.
+    """
+    if not n:
+        return None
+    p = k / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)
 
 
 def detection_metrics(records: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
