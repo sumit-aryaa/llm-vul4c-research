@@ -126,6 +126,45 @@ def detection_metrics(records: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
+# Headline rates that get a confidence interval: (table, metric, field holding its denominator).
+# Each denominator is a count already present in the summary row.
+CI_METRICS = [
+    ("detection", "valid_output_rate", lambda r: r.get("samples")),
+    ("detection", "accuracy", lambda r: r.get("samples")),
+    ("detection", "recall", lambda r: (r.get("tp") or 0) + (r.get("fn") or 0)),
+    ("detection", "false_positive_rate", lambda r: (r.get("fp") or 0) + (r.get("tn") or 0)),
+    ("detection", "pair_accuracy", lambda r: r.get("pairs")),
+    ("repair", "changed_code_rate", lambda r: r.get("candidates")),
+    ("repair", "new_high_static_issue_rate", lambda r: r.get("candidates")),
+    ("repair", "compiled_rate", lambda r: r.get("calibrated_candidates")),
+    ("repair", "exploit_blocked_rate", lambda r: r.get("calibrated_candidates")),
+    ("repair", "secure_and_functional_rate", lambda r: r.get("calibrated_candidates")),
+    ("side_effects", "compiled_with_new_issue_rate", lambda r: r.get("compiled_patches")),
+    ("side_effects", "plausible_with_new_issue_rate", lambda r: r.get("plausible_patches")),
+]
+
+
+def confidence_intervals(det_rows: Iterable[Dict[str, Any]], rep_rows: Iterable[Dict[str, Any]],
+                         side_rows: Iterable[Dict[str, Any]] = ()) -> List[Dict[str, Any]]:
+    """One row per model and headline rate: rate, successes k, denominator n, 95% Wilson interval.
+
+    With several samples per case the repair candidates of one case are not independent, so
+    their intervals are too narrow; pass@k (computed per case) is the right measure there.
+    """
+    tables = {"detection": list(det_rows), "repair": list(rep_rows), "side_effects": list(side_rows)}
+    out: List[Dict[str, Any]] = []
+    for table, metric, den in CI_METRICS:
+        for row in tables[table]:
+            rate, n = row.get(metric), den(row)
+            if rate is None or not n:
+                continue
+            k = int(round(rate * n))
+            lo, hi = wilson_ci(k, n)
+            out.append({"model": row["model"], "table": table, "metric": metric, "rate": rate,
+                        "k": k, "n": n, "ci95_low": lo, "ci95_high": hi})
+    return out
+
+
 def pass_at_k(n: int, c: int, k: int) -> float:
     if n - c < k:
         return 1.0
