@@ -43,8 +43,9 @@ from pipeline.case_manager import CaseManager, CaseManagerError  # noqa: E402
 from pipeline.inference import DETECTION_RESPONSE_PREFIX  # noqa: E402
 from pipeline.llm_clients import LLMClient, build_client  # noqa: E402
 from pipeline.metrics import (  # noqa: E402
-    assign_finding_ids, cwe_family, cwe_number, detection_metrics, group_by, introduced_cwe_counts,
-    is_plausible, pairwise_mcnemar, repair_metrics, secure_and_functional, side_effect_metrics,
+    assign_finding_ids, confidence_intervals, cwe_family, cwe_number, detection_metrics, group_by,
+    introduced_cwe_counts, is_plausible, pairwise_mcnemar, repair_metrics, secure_and_functional,
+    side_effect_metrics,
 )
 from pipeline.output_parser import parse_detection_output  # noqa: E402
 from pipeline.patch_manager import (  # noqa: E402
@@ -695,6 +696,8 @@ def run_report(cfg: Dict[str, Any], out: Path) -> Dict[str, Any]:
     _write_csv(out / "repair_side_effects.csv", side_rows)
     _write_csv(out / "introduced_issues_by_cwe.csv", cwe_rows)
     _write_csv(out / "significance.csv", sig_rows)
+    ci_rows = confidence_intervals(det_rows, rep_rows, side_rows)
+    _write_csv(out / "confidence_intervals.csv", ci_rows)
 
     n_cal = sum(1 for c in cals if c.get("calibrated"))
     pct_det = ["valid_output_rate", "accuracy", "precision", "recall", "f1", "false_positive_rate",
@@ -763,6 +766,17 @@ def run_report(cfg: Dict[str, Any], out: Path) -> Dict[str, Any]:
                   "where only that model succeeded. Sanity models are excluded.", "",
                   _table(sig_rows, ["outcome", "model_a", "model_b", "paired_units", "a_success", "b_success",
                                     "only_a", "only_b", "p_value", "p_holm", "significant_0.05"], [])]
+    ci_real = [r for r in ci_rows if r["model"] not in ("oracle", "identity")]
+    if ci_real:
+        fmt = [dict(r, interval=f"{r['rate'] * 100:.1f}% ({r['ci95_low'] * 100:.1f}-{r['ci95_high'] * 100:.1f}%)",
+                    counts=f"{r['k']}/{r['n']}") for r in ci_real]
+        lines += ["## 95% confidence intervals", "",
+                  "Wilson score intervals for the headline rates (sanity models left out; all rows are in "
+                  "`confidence_intervals.csv`). With about 136 cases the intervals are wide: when two models' "
+                  "intervals overlap, treat the difference as uncertain and check the McNemar table above. "
+                  "With several samples per case, repair candidates "
+                  "of one case are not independent and their intervals are too narrow; use pass@k there.", "",
+                  _table(fmt, ["model", "table", "metric", "interval", "counts"], [])]
     if fam_rows:
         lines += ["## Repair by CWE family", "",
                   _table(fam_rows, ["model", "cwe_family", "calibrated_candidates", "exploit_blocked_rate",
@@ -776,6 +790,7 @@ def run_report(cfg: Dict[str, Any], out: Path) -> Dict[str, Any]:
     (out / "report.md").write_text("\n".join(lines), encoding="utf-8")
     summary = {"detection": det_rows, "repair": rep_rows, "repair_by_cwe_family": fam_rows,
                "side_effects": side_rows, "introduced_issues_by_cwe": cwe_rows, "significance": sig_rows,
+               "confidence_intervals": ci_rows,
                "calibrated_cases": n_cal, "evaluated_cases": len(cals),
                "upstream_reference_cases": len(upstream)}
     (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
