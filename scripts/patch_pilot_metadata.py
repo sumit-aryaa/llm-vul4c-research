@@ -11,6 +11,10 @@ import re
 import sys
 
 DEFAULT_TARGET = "/SoK-main/Vul4C_Src/Vul4C.json"
+
+# Cases whose proof-of-concept shows up ONLY as a LeakSanitizer report (see the case's README).
+# Leak detection stays on for their exploit run; otherwise they could never reproduce.
+LEAK_SIGNAL_CASES = {"CVE-2017-15023"}
 _SANITIZER_RE = re.compile(r"\s*-fsanitize=[^\s\"']+")
 
 
@@ -74,7 +78,9 @@ def patch_metadata(target_path: str = DEFAULT_TARGET) -> None:
         orig_compile = entry.get("compile_command", [])
         sans = _extract_sanitizers(" ".join(orig_compile)) or "-fsanitize=address -fsanitize=undefined"
         tail_cmds = [c for c in orig_compile if c.startswith("cp ")]
-        make_cmds = [c for c in orig_compile if "make " in c and c != "make clean"]
+        # "make configure-host" is added below; leave it out here so a second run changes nothing.
+        make_cmds = [c for c in orig_compile
+                     if "make " in c and c not in ("make clean", "make configure-host")]
         has_explicit_make_cflags = any("CFLAGS=" in c for c in make_cmds)
         if has_explicit_make_cflags:
             patched_make = [_cap_jobs(c, 2) for c in make_cmds]
@@ -86,12 +92,21 @@ def patch_metadata(target_path: str = DEFAULT_TARGET) -> None:
         entry["compile_command"] = ["make clean", bin_configure_clean, "make configure-host"] + patched_make + tail_cmds
         entry["compile_command_no_flags"] = ["make clean", bin_configure_clean, "make configure-host", "make -j2"] + tail_cmds
         tcmds = entry.get("test_command") or []
+        leaks = "1" if cve in LEAK_SIGNAL_CASES else "0"
         entry["test_command"] = [
-            c if "ASAN_OPTIONS=" in c else f"ASAN_OPTIONS=detect_leaks=0 {c}"
+            c if "ASAN_OPTIONS=" in c else f"ASAN_OPTIONS=detect_leaks={leaks} {c}"
             for c in tcmds
         ]
 
-    # 3. jasper / imagemagick / libdwarf: strip -fsanitize from compile_command_no_flags and cap -j2
+    # 3. Leak-only cases outside binutils keep leak detection on as well (the container's
+    #    default environment turns it off).
+    for cve in LEAK_SIGNAL_CASES:
+        entry = data.get(cve)
+        if entry and entry.get("project") != "binutils":
+            entry["test_command"] = [c if "ASAN_OPTIONS=" in c else f"ASAN_OPTIONS=detect_leaks=1 {c}"
+                                     for c in entry.get("test_command") or []]
+
+    # 4. jasper / imagemagick / libdwarf: strip -fsanitize from compile_command_no_flags and cap -j2
     for cve, entry in data.items():
         if entry.get("project") in ("jasper", "imagemagick", "libdwarf"):
             nof = entry.get("compile_command_no_flags") or []
