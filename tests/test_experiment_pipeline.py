@@ -196,6 +196,15 @@ class TestEndToEndPipeline(unittest.TestCase):
         self.assertTrue((self.out / "report.md").exists())
         self.assertTrue((self.out / "repair_summary.csv").exists())
 
+        # 95% intervals: written for every model, shown in the report for real models only
+        ci = {(r["model"], r["metric"]): r for r in summary["confidence_intervals"]}
+        self.assertEqual(ci[("oracle", "exploit_blocked_rate")]["ci95_high"], 1.0)
+        self.assertTrue((self.out / "confidence_intervals.csv").exists())
+        report = (self.out / "report.md").read_text()
+        self.assertIn("## 95% confidence intervals", report)
+        section = report.split("## 95% confidence intervals")[1].split("\n## ")[0]
+        self.assertNotIn("| oracle |", section)
+
     def test_static_only_mode(self):
         cases, _ = rx.prepare_cases(self.cfg)
         rx.run_generation(self.cfg, cases, self.out, client_factory=factory)
