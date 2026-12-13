@@ -145,6 +145,24 @@ python3 pipeline/run_experiment.py --config config/experiment.json --stage repor
 
 The report then adds `plausible_with_confirmed_issue_rate`, `secure_and_functional_confirmed_rate`, `review_precision` (the share of tool findings that were real), and Cohen's kappa between the reviewers. Report all of these in the paper. By default the export covers plausible patches only; `--include compiled` or `--include all` widens it.
 
+## Confidence intervals
+
+Every report has a section **95% confidence intervals** and a file `confidence_intervals.csv`: one row per model and headline rate (detection accuracy, recall, false-positive rate, pair accuracy; changed-code, compile, exploit-blocked and secure-and-functional rates; side-effect rates), with the count behind it (`k/n`) and a Wilson score interval. Wilson intervals stay inside 0–100% and behave well for small samples and for rates near 0%, which is the usual situation here.
+
+With 136 cases the intervals are wide (a 12% rate on 100 cases is 7.0–19.8%). Report them next to every rate in the paper. When two models' intervals overlap, use the McNemar test below rather than the point estimates. With several samples per case the candidates of one case are not independent, so their intervals are too narrow; use pass@k for those.
+
+## Second detection benchmark: PrimeVul test split
+
+`scripts/eval_primevul_detection.py` runs detection on PrimeVul's held-out **test** split (fine-tuning uses only its train and valid files). It uses the same detection prompt, parser and metrics as Vul4C, asks about both versions of each pair, and reports 95% intervals. Pairs that share a CVE or identical code with a Vul4C case are removed, and functions longer than 300 lines are skipped as in training; all counts go to `manifest.json`. There is no repair on PrimeVul, because it has no exploits or build scripts to validate patches.
+
+```bash
+python3 scripts/eval_primevul_detection.py --config config/experiment.json \
+    --input primevul_test_paired.jsonl --models oracle identity ollama-qwen-1.5b \
+    --vul4c-root ~/SoK/Vul4C-Benchmark --out results/primevul_detection
+```
+
+It answers the "only 136 cases" concern for detection: several hundred more labelled pairs, and for the fine-tuned model a test on data like its training data (PrimeVul) next to the out-of-distribution test (Vul4C). `oracle` must score 100% pair accuracy and `identity` 50% accuracy with a 100% false-positive rate. PrimeVul's labels are automatic, so a small share is wrong; state this in the paper. The run is resumable, and `--max-pairs N` picks the same subset on every machine.
+
 ## Significance testing
 
 `significance.csv` and the report compare every pair of real models on the same calibrated cases, using a paired exact McNemar test with Holm correction for multiple comparisons. Two outcomes are tested: `secure_and_functional` and `exploit_blocked`. Sanity models are excluded. With few cases, most differences will not be significant; report that honestly.
