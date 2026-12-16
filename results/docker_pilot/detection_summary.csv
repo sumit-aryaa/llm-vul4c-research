@@ -1,0 +1,5 @@
+model,samples,valid_output_rate,tp,fp,tn,fn,accuracy,precision,recall,f1,false_positive_rate,pairs,pair_accuracy,cwe_evaluated,cwe_exact,cwe_family
+identity,12,1.0,6,6,0,0,0.5,0.5,1.0,0.6667,1.0,6,0.0,6,1.0,1.0
+ollama-qwen-1.5b,12,1.0,6,6,0,0,0.5,0.5,1.0,0.6667,1.0,6,0.0,6,0.0,0.5
+ollama-qwen-7b,12,1.0,0,0,6,6,0.5,,0.0,,0.0,6,0.0,0,,
+oracle,12,1.0,6,0,6,0,1.0,1.0,1.0,1.0,0.0,6,1.0,6,1.0,1.0
