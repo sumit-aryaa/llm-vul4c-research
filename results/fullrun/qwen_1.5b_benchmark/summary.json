@@ -1,0 +1,314 @@
+{
+  "detection": [
+    {
+      "model": "identity",
+      "samples": 272,
+      "valid_output_rate": 1.0,
+      "tp": 136,
+      "fp": 136,
+      "tn": 0,
+      "fn": 0,
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "false_positive_rate": 1.0,
+      "pairs": 136,
+      "pair_accuracy": 0.0,
+      "cwe_evaluated": 132,
+      "cwe_exact": 1.0,
+      "cwe_family": 1.0
+    },
+    {
+      "model": "ollama-qwen-1.5b",
+      "samples": 272,
+      "valid_output_rate": 1.0,
+      "tp": 135,
+      "fp": 135,
+      "tn": 1,
+      "fn": 1,
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 0.9926,
+      "f1": 0.665,
+      "false_positive_rate": 0.9926,
+      "pairs": 136,
+      "pair_accuracy": 0.0,
+      "cwe_evaluated": 131,
+      "cwe_exact": 0.0763,
+      "cwe_family": 0.4733
+    },
+    {
+      "model": "oracle",
+      "samples": 272,
+      "valid_output_rate": 1.0,
+      "tp": 136,
+      "fp": 0,
+      "tn": 136,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "pairs": 136,
+      "pair_accuracy": 1.0,
+      "cwe_evaluated": 132,
+      "cwe_exact": 1.0,
+      "cwe_family": 1.0
+    }
+  ],
+  "repair": [
+    {
+      "model": "identity",
+      "candidates": 136,
+      "cases": 136,
+      "calibrated_candidates": 93,
+      "calibrated_cases": 93,
+      "generated_rate": 1.0,
+      "changed_code_rate": 0.0,
+      "applied_rate": 1.0,
+      "compiled_rate": 1.0,
+      "exploit_blocked_rate": 0.0,
+      "tests_preserved_rate": 1.0,
+      "tests_unknown": 53,
+      "new_high_static_issue_rate": 0.0,
+      "secure_and_functional_rate": 0.0,
+      "identical_to_reference_rate": 0.0,
+      "pass@1": 0.0
+    },
+    {
+      "model": "ollama-qwen-1.5b",
+      "candidates": 136,
+      "cases": 136,
+      "calibrated_candidates": 93,
+      "calibrated_cases": 93,
+      "generated_rate": 0.9485,
+      "changed_code_rate": 0.5,
+      "applied_rate": 1.0,
+      "compiled_rate": 0.8065,
+      "exploit_blocked_rate": 0.0,
+      "tests_preserved_rate": 0.9394,
+      "tests_unknown": 60,
+      "new_high_static_issue_rate": 0.0294,
+      "secure_and_functional_rate": 0.0,
+      "identical_to_reference_rate": 0.0,
+      "pass@1": 0.0
+    },
+    {
+      "model": "oracle",
+      "candidates": 136,
+      "cases": 136,
+      "calibrated_candidates": 93,
+      "calibrated_cases": 93,
+      "generated_rate": 1.0,
+      "changed_code_rate": 1.0,
+      "applied_rate": 1.0,
+      "compiled_rate": 1.0,
+      "exploit_blocked_rate": 1.0,
+      "tests_preserved_rate": 1.0,
+      "tests_unknown": 53,
+      "new_high_static_issue_rate": 0.0147,
+      "secure_and_functional_rate": 1.0,
+      "identical_to_reference_rate": 1.0,
+      "pass@1": 1.0
+    }
+  ],
+  "repair_by_cwe_family": [
+    {
+      "model": "identity",
+      "cwe_family": "bounds",
+      "calibrated_candidates": 50,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "input_validation",
+      "calibrated_candidates": 9,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "integer",
+      "calibrated_candidates": 16,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "lifetime",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "null",
+      "calibrated_candidates": 10,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "resource",
+      "calibrated_candidates": 2,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "unknown",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "ollama-qwen-1.5b",
+      "cwe_family": "bounds",
+      "calibrated_candidates": 50,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "ollama-qwen-1.5b",
+      "cwe_family": "input_validation",
+      "calibrated_candidates": 9,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "ollama-qwen-1.5b",
+      "cwe_family": "integer",
+      "calibrated_candidates": 16,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "ollama-qwen-1.5b",
+      "cwe_family": "lifetime",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "ollama-qwen-1.5b",
+      "cwe_family": "null",
+      "calibrated_candidates": 10,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "ollama-qwen-1.5b",
+      "cwe_family": "resource",
+      "calibrated_candidates": 2,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "ollama-qwen-1.5b",
+      "cwe_family": "unknown",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "bounds",
+      "calibrated_candidates": 50,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "input_validation",
+      "calibrated_candidates": 9,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "integer",
+      "calibrated_candidates": 16,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "lifetime",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "null",
+      "calibrated_candidates": 10,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "resource",
+      "calibrated_candidates": 2,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "unknown",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    }
+  ],
+  "side_effects": [
+    {
+      "model": "identity",
+      "compiled_patches": 0,
+      "plausible_patches": 0,
+      "compiled_with_new_issue_rate": null,
+      "plausible_with_new_issue_rate": null,
+      "plausible_with_confirmed_issue_rate": null,
+      "new_findings_in_plausible": 0,
+      "reviewed_findings": 0,
+      "review_precision": null,
+      "secure_and_functional_confirmed_rate": null
+    },
+    {
+      "model": "ollama-qwen-1.5b",
+      "compiled_patches": 20,
+      "plausible_patches": 0,
+      "compiled_with_new_issue_rate": 0.05,
+      "plausible_with_new_issue_rate": null,
+      "plausible_with_confirmed_issue_rate": null,
+      "new_findings_in_plausible": 0,
+      "reviewed_findings": 0,
+      "review_precision": null,
+      "secure_and_functional_confirmed_rate": null
+    },
+    {
+      "model": "oracle",
+      "compiled_patches": 93,
+      "plausible_patches": 93,
+      "compiled_with_new_issue_rate": 0.0,
+      "plausible_with_new_issue_rate": 0.0,
+      "plausible_with_confirmed_issue_rate": null,
+      "new_findings_in_plausible": 0,
+      "reviewed_findings": 0,
+      "review_precision": null,
+      "secure_and_functional_confirmed_rate": null
+    }
+  ],
+  "introduced_issues_by_cwe": [
+    {
+      "model": "ollama-qwen-1.5b",
+      "introduced_issue": "CWE-457",
+      "count": 1
+    }
+  ],
+  "significance": [],
+  "calibrated_cases": 93,
+  "evaluated_cases": 136
+}
