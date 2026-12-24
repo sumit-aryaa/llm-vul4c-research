@@ -712,6 +712,12 @@ def run_report(cfg: Dict[str, Any], out: Path) -> Dict[str, Any]:
         "human fix blocks it). Dynamic repair metrics use calibrated cases only.",
         "",
     ]
+    upstream = [c for c in cals if c.get("calibrated") and
+                str(c.get("reference_source", "")).startswith("upstream_commit:")]
+    if upstream:
+        lines += [f"{len(upstream)} of the calibrated cases use the upstream fix commit as the human fix, because "
+                  "the benchmark's single fixed file does not build or does not block the exploit on its own "
+                  "(see `data/reference_fixes/`): " + ", ".join(f"`{c['case_key']}`" for c in upstream) + ".", ""]
     bad = [c for c in cals if not c.get("calibrated")]
     if bad:
         lines += ["Cases excluded from dynamic metrics:", ""]
@@ -770,7 +776,8 @@ def run_report(cfg: Dict[str, Any], out: Path) -> Dict[str, Any]:
     (out / "report.md").write_text("\n".join(lines), encoding="utf-8")
     summary = {"detection": det_rows, "repair": rep_rows, "repair_by_cwe_family": fam_rows,
                "side_effects": side_rows, "introduced_issues_by_cwe": cwe_rows, "significance": sig_rows,
-               "calibrated_cases": n_cal, "evaluated_cases": len(cals)}
+               "calibrated_cases": n_cal, "evaluated_cases": len(cals),
+               "upstream_reference_cases": len(upstream)}
     (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
