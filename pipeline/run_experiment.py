@@ -467,9 +467,14 @@ def run_evaluation(cfg: Dict[str, Any], cases: List[PreparedCase], out: Path,
     gen_path, cal_path, eval_path = out / "generations.jsonl", out / "calibration.jsonl", out / "evaluations.jsonl"
     repair_gens = [g for g in read_jsonl(gen_path) if g["task"] == "repair"]
     use_docker = use_docker and cfg["sandbox"].get("enabled", True)
-    # A calibration that never ran (the container did not start) is retried, not kept.
+    fixes = load_reference_fixes(cfg)
+    case_map = {c.case_key: c for c in cases}
+    # A calibration that never ran (the container did not start) is retried, not kept. So is one
+    # made with a different human fix (e.g. an upstream fix commit was added for the case since).
     calibration = {c["case_key"]: c for c in latest_by(read_jsonl(cal_path), "case_key")
-                   if not any(str(r).startswith("sandbox_start_failed") for r in c.get("reasons", []))}
+                   if not any(str(r).startswith("sandbox_start_failed") for r in c.get("reasons", []))
+                   and (c["case_key"] not in case_map or
+                        c.get("reference_source", "benchmark_file") == reference_source(case_map[c["case_key"]], fixes))}
     # Records written without the sandbox (--no-docker, or Docker was unavailable) are not final:
     # when the sandbox is in use they are evaluated again and the new record supersedes the old.
     evaluated = set()
@@ -479,7 +484,6 @@ def run_evaluation(cfg: Dict[str, Any], cases: List[PreparedCase], out: Path,
         if not pending:
             evaluated.add(e["key"])
     by_case = group_by([g for g in repair_gens if g["key"] not in evaluated], "case_key")
-    case_map = {c.case_key: c for c in cases}
     sa_cfg = cfg["static_analysis"]
     tools = sa_cfg["tools"] if sa_cfg.get("enabled", True) else []
     if tools:
@@ -517,9 +521,11 @@ def run_evaluation(cfg: Dict[str, Any], cases: List[PreparedCase], out: Path,
                     vuln = sandbox.evaluate("vulnerable", None)
                     variant_cache["__vulnerable__"] = vuln
                     if case_key not in calibration:
-                        ref = sandbox.evaluate("reference", reference_payload(case))
+                        ref = sandbox.evaluate("reference", reference_payload(case, fixes))
+                        variant_cache["__reference__"] = ref
                         cal = {"case_key": case_key, "cve_id": case.cve_id,
                                **calibration_from(vuln, ref),
+                               "reference_source": reference_source(case, fixes),
                                "vulnerable": _slim(vuln), "reference": _slim(ref),
                                "timestamp": datetime.now(timezone.utc).isoformat()}
                         calibration[case_key] = cal
