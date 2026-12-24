@@ -496,6 +496,7 @@ def run_evaluation(cfg: Dict[str, Any], cases: List[PreparedCase], out: Path,
     # "${REPO_ROOT}" in a mount is this repository, so configs work on every machine.
     sandbox_cfg.mounts = [m.replace("${REPO_ROOT}", str(REPO_ROOT)) for m in sandbox_cfg.mounts]
     sa_cache: Dict[Any, Any] = {}
+    oracle_models = {m["name"] for m in cfg.get("models", []) if m.get("provider") == "oracle"}
 
     for case_key, gens in by_case.items():
         case = case_map.get(case_key)
@@ -567,6 +568,12 @@ def run_evaluation(cfg: Dict[str, Any], cases: List[PreparedCase], out: Path,
                             variant_cache["__vulnerable__"] = sandbox.evaluate("vulnerable", None)
                         variant = variant_cache["__vulnerable__"]
                         ev["dynamic_note"] = "unchanged code; reused vulnerable-version result"
+                    elif g["model"] in oracle_models and case_key in fixes:
+                        # The oracle stands for the human fix, so it uses the same upstream diff.
+                        if "__reference__" not in variant_cache:
+                            variant_cache["__reference__"] = sandbox.evaluate("reference", reference_payload(case, fixes))
+                        variant = variant_cache["__reference__"]
+                        ev["dynamic_note"] = "oracle: same upstream fix commit as the calibration reference"
                     elif g["patch_sha256"] in variant_cache:
                         variant = variant_cache[g["patch_sha256"]]
                         ev["dynamic_note"] = "identical patch already evaluated for this case"
