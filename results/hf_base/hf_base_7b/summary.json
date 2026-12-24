@@ -1,0 +1,112 @@
+{
+  "detection": [
+    {
+      "model": "qwen2.5-coder-7b-4bit",
+      "samples": 272,
+      "valid_output_rate": 1.0,
+      "tp": 14,
+      "fp": 19,
+      "tn": 117,
+      "fn": 122,
+      "accuracy": 0.4816,
+      "precision": 0.4242,
+      "recall": 0.1029,
+      "f1": 0.1656,
+      "false_positive_rate": 0.1397,
+      "pairs": 136,
+      "pair_accuracy": 0.0221,
+      "cwe_evaluated": 13,
+      "cwe_exact": 0.0769,
+      "cwe_family": 0.3846
+    }
+  ],
+  "repair": [
+    {
+      "model": "qwen2.5-coder-7b-4bit",
+      "candidates": 136,
+      "cases": 136,
+      "calibrated_candidates": 93,
+      "calibrated_cases": 93,
+      "generated_rate": 1.0,
+      "changed_code_rate": 0.4559,
+      "applied_rate": 1.0,
+      "compiled_rate": 0.8387,
+      "exploit_blocked_rate": 0.0215,
+      "tests_preserved_rate": 1.0,
+      "tests_unknown": 60,
+      "new_high_static_issue_rate": 0.0074,
+      "secure_and_functional_rate": 0.0215,
+      "identical_to_reference_rate": 0.0074,
+      "pass@1": 0.0215
+    }
+  ],
+  "repair_by_cwe_family": [
+    {
+      "model": "qwen2.5-coder-7b-4bit",
+      "cwe_family": "bounds",
+      "calibrated_candidates": 50,
+      "exploit_blocked_rate": 0.02,
+      "secure_and_functional_rate": 0.02
+    },
+    {
+      "model": "qwen2.5-coder-7b-4bit",
+      "cwe_family": "input_validation",
+      "calibrated_candidates": 9,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-7b-4bit",
+      "cwe_family": "integer",
+      "calibrated_candidates": 16,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-7b-4bit",
+      "cwe_family": "lifetime",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-7b-4bit",
+      "cwe_family": "null",
+      "calibrated_candidates": 10,
+      "exploit_blocked_rate": 0.1,
+      "secure_and_functional_rate": 0.1
+    },
+    {
+      "model": "qwen2.5-coder-7b-4bit",
+      "cwe_family": "resource",
+      "calibrated_candidates": 2,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-7b-4bit",
+      "cwe_family": "unknown",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    }
+  ],
+  "side_effects": [
+    {
+      "model": "qwen2.5-coder-7b-4bit",
+      "compiled_patches": 24,
+      "plausible_patches": 2,
+      "compiled_with_new_issue_rate": 0.0,
+      "plausible_with_new_issue_rate": 0.0,
+      "plausible_with_confirmed_issue_rate": null,
+      "new_findings_in_plausible": 0,
+      "reviewed_findings": 0,
+      "review_precision": null,
+      "secure_and_functional_confirmed_rate": null
+    }
+  ],
+  "introduced_issues_by_cwe": [],
+  "significance": [],
+  "calibrated_cases": 93,
+  "evaluated_cases": 136
+}
