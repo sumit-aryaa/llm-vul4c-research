@@ -1,0 +1,243 @@
+{
+ "cases": {
+  "jasper/CVE-2016-10248": {
+   "repo": "https://github.com/jasper-software/jasper.git",
+   "vulnerable_commit": "e85c498d29cde9d5062e7aaae5a6bf018e80552d",
+   "commit": "2e82fa00466ae525339754bb3ab0a0474a31d4bd",
+   "method": "file-match",
+   "diff": "CVE-2016-10248.diff",
+   "files": [
+    "src/libjasper/include/jasper/jas_math.h",
+    "src/libjasper/include/jasper/jas_seq.h",
+    "src/libjasper/jpc/jpc_dec.c",
+    "src/libjasper/jpc/jpc_tsfb.c"
+   ],
+   "subject": "Fixed an integral type promotion problem by adding a JAS_CAST. Modified the jpc_tsfb_synthesize function so that it will be a noop for an empty sequence (in order to avoid dereferencing a null pointer).",
+   "commits_between": 29
+  },
+  "jasper/CVE-2016-10251": {
+   "repo": "https://github.com/jasper-software/jasper.git",
+   "vulnerable_commit": "e613bbb1612d3a82abc9b8d170c4d9a5d2ec0135",
+   "commit": "1f0dfe5a42911b6880a1445f13f6d615ddb55387",
+   "method": "file-match",
+   "diff": "CVE-2016-10251.diff",
+   "files": [
+    "src/libjasper/jpc/jpc_t2cod.c",
+    "src/libjasper/jpc/jpc_t2cod.h"
+   ],
+   "subject": "Fixed an integer overflow problem in the JPC codec that later resulted in the use of uninitialized data.",
+   "commits_between": 11
+  },
+  "jasper/CVE-2016-8884": {
+   "repo": "https://github.com/jasper-software/jasper.git",
+   "vulnerable_commit": "e85c498d29cde9d5062e7aaae5a6bf018e80552d",
+   "commit": "5d66894d2313e3f3469f19066e149e08ff076698",
+   "method": "file-match",
+   "diff": "CVE-2016-8884.diff",
+   "files": [
+    "src/libjasper/base/jas_seq.c",
+    "src/libjasper/bmp/bmp_dec.c"
+   ],
+   "subject": "Fixed a problem with a null pointer dereference in the BMP decoder.",
+   "commits_between": 31
+  },
+  "jasper/CVE-2016-8887": {
+   "repo": "https://github.com/jasper-software/jasper.git",
+   "vulnerable_commit": "e85c498d29cde9d5062e7aaae5a6bf018e80552d",
+   "commit": "e24bdc716c3327b067c551bc6cfb97fd2370358d",
+   "method": "file-match",
+   "diff": "CVE-2016-8887.diff",
+   "files": [
+    "src/libjasper/jp2/jp2_cod.c",
+    "src/libjasper/jp2/jp2_dec.c"
+   ],
+   "subject": "Fixed a bug that resulted in the destruction of JP2 box data that had never been constructed in the first place.",
+   "commits_between": 36
+  },
+  "jasper/CVE-2016-9398": {
+   "repo": "https://github.com/jasper-software/jasper.git",
+   "vulnerable_commit": "e613bbb1612d3a82abc9b8d170c4d9a5d2ec0135",
+   "commit": "c6f9fb6ec7fc97a5c4213f9077faf8622685d160",
+   "method": "pickaxe",
+   "diff": "CVE-2016-9398.diff",
+   "files": [
+    "src/libjasper/jpc/jpc_t2dec.c"
+   ],
+   "subject": "jpc_t2dec: work around CVE-2016-9398 by limiting cblk->firstpassno",
+   "commits_between": 493
+  },
+  "jasper/CVE-2016-9560": {
+   "repo": "https://github.com/jasper-software/jasper.git",
+   "vulnerable_commit": "4786a1392bb13013ac1ca9020096f48abdac6107",
+   "commit": "1abc2e5a401a4bf1d5ca4df91358ce5df111f495",
+   "method": "pickaxe",
+   "diff": "CVE-2016-9560.diff",
+   "files": [
+    "src/libjasper/jpc/jpc_dec.c"
+   ],
+   "subject": "Fixed an array overflow problem in the JPC decoder.",
+   "commits_between": 90
+  },
+  "libming/CVE-2016-9827": {
+   "repo": "https://github.com/libming/libming.git",
+   "vulnerable_commit": "6f91d1aa8f2351c2226020df015d3f05e453f3ee",
+   "commit": "459fa79d04dcd240996765727a726e5dc5c38f34",
+   "method": "pickaxe",
+   "diff": "CVE-2016-9827.diff",
+   "files": [
+    "util/parser.c"
+   ],
+   "subject": "Parse Protect tag's Password as string",
+   "commits_between": 10
+  },
+  "libming/CVE-2016-9831": {
+   "repo": "https://github.com/libming/libming.git",
+   "vulnerable_commit": "6f91d1aa8f2351c2226020df015d3f05e453f3ee",
+   "commit": "94b25ed1b038b5392fdaa6b845f6f501aba54130",
+   "method": "pickaxe",
+   "diff": "CVE-2016-9831.diff",
+   "files": [
+    "util/listfdb.c",
+    "util/listjpeg.c",
+    "util/old/listswf.c",
+    "util/old/read.c",
+    "util/read.c"
+   ],
+   "subject": "Exit immediately when unexpected EOF is by fgetc() in utility programs",
+   "commits_between": 6
+  },
+  "libsndfile/CVE-2017-8361": {
+   "repo": "https://github.com/libsndfile/libsndfile.git",
+   "vulnerable_commit": "1d928bffdb65e827c3e7d17ece0e123b4a70ec6c",
+   "commit": "fd0484aba8e51d16af1e3a880f9b8b857b385eb3",
+   "method": "sibling",
+   "diff": "CVE-2017-8361.diff",
+   "files": [
+    "src/common.h",
+    "src/flac.c",
+    "src/sndfile.c"
+   ],
+   "subject": "FLAC: Fix a buffer read overrun",
+   "commits_between": 16
+  },
+  "libsndfile/CVE-2017-8363": {
+   "repo": "https://github.com/libsndfile/libsndfile.git",
+   "vulnerable_commit": "1d928bffdb65e827c3e7d17ece0e123b4a70ec6c",
+   "commit": "fd0484aba8e51d16af1e3a880f9b8b857b385eb3",
+   "method": "pickaxe",
+   "diff": "CVE-2017-8363.diff",
+   "files": [
+    "src/common.h",
+    "src/flac.c",
+    "src/sndfile.c"
+   ],
+   "subject": "FLAC: Fix a buffer read overrun",
+   "commits_between": 16
+  },
+  "libsndfile/CVE-2017-8365": {
+   "repo": "https://github.com/libsndfile/libsndfile.git",
+   "vulnerable_commit": "1d928bffdb65e827c3e7d17ece0e123b4a70ec6c",
+   "commit": "fd0484aba8e51d16af1e3a880f9b8b857b385eb3",
+   "method": "pickaxe",
+   "diff": "CVE-2017-8365.diff",
+   "files": [
+    "src/common.h",
+    "src/flac.c",
+    "src/sndfile.c"
+   ],
+   "subject": "FLAC: Fix a buffer read overrun",
+   "commits_between": 16
+  },
+  "libtiff/CVE-2016-10266": {
+   "repo": "https://github.com/vadz/libtiff.git",
+   "vulnerable_commit": "b28076b056eba9d665881bab139d21b21137fd2d",
+   "commit": "438274f938e046d33cb0e1230b41da32ffe223e1",
+   "method": "file-match",
+   "diff": "CVE-2016-10266.diff",
+   "files": [
+    "libtiff/tif_read.c",
+    "libtiff/tiffiop.h"
+   ],
+   "subject": "* libtiff/tif_read.c, libtiff/tiffiop.h: fix uint32 overflow in TIFFReadEncodedStrip() that caused an integer division by zero. Reported by Agostino Sarubbo. Fixes http://bugzilla.maptools.org/show_bug.cgi?id=2596",
+   "commits_between": 5
+  },
+  "libtiff/CVE-2016-10272": {
+   "repo": "https://github.com/vadz/libtiff.git",
+   "vulnerable_commit": "b28076b056eba9d665881bab139d21b21137fd2d",
+   "commit": "9657bbe3cdce4aaa90e07d50c1c70ae52da0ba6a",
+   "method": "file-match",
+   "diff": "CVE-2016-10272.diff",
+   "files": [
+    "tools/tiffcrop.c"
+   ],
+   "subject": "* tools/tiffcrop.c: fix readContigStripsIntoBuffer() in -i (ignore) mode so that the output buffer is correctly incremented to avoid write outside bounds. Reported by Agostino Sarubbo. Fixes http://bugzilla.maptools.org/show_bug.cgi?id=2620",
+   "commits_between": 10
+  },
+  "libtiff/CVE-2017-7598": {
+   "repo": "https://github.com/vadz/libtiff.git",
+   "vulnerable_commit": "b28076b056eba9d665881bab139d21b21137fd2d",
+   "commit": "3cfd62d77c2a7e147a05bd678524c345fa9c2bb8",
+   "method": "pickaxe",
+   "diff": "CVE-2017-7598.diff",
+   "files": [
+    "libtiff/tif_dirread.c"
+   ],
+   "subject": "* libtiff/tif_dirread.c: avoid division by floating point 0 in TIFFReadDirEntryCheckedRational() and TIFFReadDirEntryCheckedSrational(), and return 0 in that case (instead of infinity as before presumably) Apparently some sanitizers do not like those divisions by zero. Fixes http://bugzilla.maptools.org/show_bug.cgi?id=2644",
+   "commits_between": 36
+  },
+  "qpdf/CVE-2017-9209": {
+   "repo": "https://github.com/qpdf/qpdf.git",
+   "vulnerable_commit": "b7302a9b727d28d59bff0f0f7d8d62ff6486aef6",
+   "commit": "315092dd98d5230ef0efa18b294d464d0e9f79d0",
+   "method": "file-match",
+   "diff": "CVE-2017-9209.diff",
+   "files": [
+    "include/qpdf/QPDF.hh",
+    "libqpdf/QPDF.cc"
+   ],
+   "subject": "Avoid xref reconstruction infinite loop (fixes #100)",
+   "commits_between": 20
+  },
+  "zziplib/CVE-2017-5974": {
+   "repo": "https://github.com/gdraheim/zziplib.git",
+   "vulnerable_commit": "3a4ffcdd78708c2c7bb9aa89b0a6df0aab6c9d3e",
+   "commit": "03de3beabbf570474a9ac05d6dc6b42cdb184cd1",
+   "method": "file-match",
+   "diff": "CVE-2017-5974.diff",
+   "files": [
+    "zzip/memdisk.c",
+    "zzip/memdisk.h"
+   ],
+   "subject": "remember extra_block length / check min and max sizes / no check for added zereo datatype / CVE-2017-5974 / CVE-2017-5976",
+   "commits_between": 0
+  },
+  "zziplib/CVE-2017-5976": {
+   "repo": "https://github.com/gdraheim/zziplib.git",
+   "vulnerable_commit": "3a4ffcdd78708c2c7bb9aa89b0a6df0aab6c9d3e",
+   "commit": "03de3beabbf570474a9ac05d6dc6b42cdb184cd1",
+   "method": "file-match",
+   "diff": "CVE-2017-5976.diff",
+   "files": [
+    "zzip/memdisk.c",
+    "zzip/memdisk.h"
+   ],
+   "subject": "remember extra_block length / check min and max sizes / no check for added zereo datatype / CVE-2017-5974 / CVE-2017-5976",
+   "commits_between": 0
+  }
+ },
+ "not_used": {
+  "audiofile/CVE-2017-6830": "no later commit matches the benchmark fix",
+  "audiofile/CVE-2017-6834": "no later commit matches the benchmark fix",
+  "audiofile/CVE-2017-6836": "no later commit matches the benchmark fix",
+  "binutils/CVE-2017-15024": "clone failed: https://github.com/bminor/binutils-gdb.git",
+  "binutils/CVE-2017-9038": "clone failed: https://github.com/bminor/binutils-gdb.git",
+  "binutils/CVE-2017-9042": "clone failed: https://github.com/bminor/binutils-gdb.git",
+  "binutils/CVE-2017-9043": "clone failed: https://github.com/bminor/binutils-gdb.git",
+  "elfutils/CVE-2017-7608": "project is not a git clone on an allowed host (tarball, Mercurial or unknown); not searched",
+  "graphicsmagick/CVE-2017-14103": "project is not a git clone on an allowed host (tarball, Mercurial or unknown); not searched",
+  "graphicsmagick/CVE-2017-14649": "project is not a git clone on an allowed host (tarball, Mercurial or unknown); not searched",
+  "jasper/CVE-2016-9389": "no later commit matches the benchmark fix",
+  "jasper/CVE-2016-9557": "fix commit d42b2388f7f8 (pickaxe) does not apply to the vulnerable commit",
+  "libjpeg/CVE-2017-15232": "no later commit matches the benchmark fix"
+ }
+}

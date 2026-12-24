@@ -97,6 +97,29 @@ The evaluate stage rebuilds every candidate patch from the raw model output stor
 
 `tests_preserved` compares the candidate's test summary with the human fix's summary. It is true when the candidate passes at least as many tests and has no more failures or errors. If no summary is printed, the result is unknown.
 
+## Upstream fix commits as the human fix (`data/reference_fixes/`)
+
+In the first full run, 33 of the 136 cases failed calibration on the human-fix side: the benchmark's NEW file did not build (15), built but did not block the exploit (11), or could not be applied (7). The cause is in how Vul4C stores a fix. NEW is the file as it was at the fix commit, which is often 10 to 40 commits (up to several hundred) after the vulnerable checkout. So NEW also carries unrelated later changes, and it can depend on other files the fix commit changed, such as a new error constant in a header or a new struct field. Writing NEW over the checkout then breaks the build.
+
+`scripts/find_reference_fixes.py` finds the upstream fix commit for these cases and keeps that commit's own diff, source files only (ChangeLog, tests and data are left out):
+
+| Method | How the commit is found |
+|---|---|
+| `file-match` | The first commit after the vulnerable one where the file equals NEW, ignoring whitespace. |
+| `pickaxe` | The first later commit that adds one of NEW's distinctive added lines (`git log -S`). |
+| `sibling` | Another case with the same vulnerable commit has a fix commit that touches this file. |
+
+A diff is kept only if it applies to the vulnerable commit. The result is one `<CVE>.diff` per case plus `manifest.json`, which records the commit, the method, the commit subject and the files. `not_used` in the manifest lists the cases that were checked but not recovered, with the reason.
+
+The sandbox applies the diff at the root of `source/` with GNU `patch` (a dry run first, so a failed diff leaves nothing half-applied). This replaces the benchmark NEW file as the human fix, and also as the `oracle`'s answer. Calibration in Docker still decides: a case counts only if the exploit crashes the vulnerable build and the upstream fix blocks it. A wrong commit is therefore excluded, not counted.
+
+- Cases without a manifest entry keep the benchmark NEW file, so the 93 cases already calibrated are unchanged.
+- Each calibration record stores `reference_source` (`benchmark_file` or `upstream_commit:<sha>`). When it differs from the current manifest, the evaluate stage calibrates that case again and re-runs its candidates that were skipped as not calibrated. Nothing has to be deleted.
+- Models still edit only the one benchmark file. Where the upstream fix also changed a header, a model has to fix the vulnerability inside that file. Report this in the paper.
+- Set `"reference_fixes": null` in a config to turn this off.
+
+Current data: 17 cases (jasper 6, libsndfile 3, libtiff 3, libming 2, zziplib 2, qpdf 1). Not recovered: binutils (4, its GitHub mirror could not be cloned here; re-run the script with `--any-host` on a machine that reaches sourceware.org), audiofile (3, the fixes were never merged upstream), graphicsmagick and elfutils (3, Mercurial or tarball sources), and 3 cases with no matching commit or a fix that does not apply. The 10 cases whose exploit does not crash even the vulnerable build cannot be recovered this way.
+
 ## Security side effects and manual review
 
 The research question "does fixing one vulnerability introduce another?" is answered in the report section **Security side effects of repairs**:

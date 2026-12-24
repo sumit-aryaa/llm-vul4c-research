@@ -127,6 +127,17 @@ class PatchedFile:
     variants: List[Any] = field(default_factory=list)
 
 
+@dataclass
+class RepoDiff:
+    """A multi-file unified diff (``a/<path>`` ``b/<path>``), applied at the root of source/.
+
+    Used for the human fix when the benchmark's single NEW file is not enough, e.g. the
+    upstream fix commit also changed a header (see ``data/reference_fixes``).
+    """
+    diff: str
+    source: str = ""  # where the diff comes from, e.g. "upstream_commit:<sha>"
+
+
 def _eol(data: bytes, crlf: bool) -> bytes:
     lf = data.replace(b"\r\n", b"\n")
     return lf.replace(b"\n", b"\r\n") if crlf else lf
@@ -153,7 +164,7 @@ class VariantResult:
     variant_id: str
     status: str  # "ok", "apply_failed", "compile_failed", "sandbox_error"
     applied: Optional[bool] = None
-    apply_mode: Optional[str] = None  # "replaced", "patched", "unpatched"
+    apply_mode: Optional[str] = None  # "replaced", "patched", "upstream_commit", "unpatched"
     compiled: Optional[bool] = None
     exploit_outcome: Optional[str] = None  # "crash", "no_crash", "timeout"
     tests_passed: Optional[bool] = None    # None = no test summary found
@@ -346,7 +357,19 @@ class CaseSandbox:
         )
         return self._sh(script, self.cfg.timeouts["apply"])
 
-    def evaluate(self, variant_id: str, files: Optional[List[PatchedFile]]) -> VariantResult:
+    def _apply_repo_diff(self, idx: int, rd: RepoDiff) -> CommandResult:
+        """Apply a multi-file diff with GNU patch; a dry run first so a failure leaves no partial edits."""
+        q = shlex.quote
+        path = f"{self.upload_dir}/repo{idx}.diff"
+        up = self._upload(path, rd.diff.encode("utf-8", "surrogateescape"))
+        if up.exit_code != 0:
+            return up
+        opts = f"-p1 --batch --forward --fuzz=2 -i {q(path)}"
+        script = (f"cd {q(self.case_dir)}/source && patch --dry-run {opts} && patch {opts} && "
+                  f"echo \"VUL4C_EVAL: applied upstream diff {rd.source}\"")
+        return self._sh(script, self.cfg.timeouts["apply"])
+
+    def evaluate(self, variant_id: str, files: Optional[List[Any]]) -> VariantResult:
         """Validate one variant. ``files=None`` evaluates the unpatched vulnerable version."""
         q = shlex.quote
         result = VariantResult(variant_id=variant_id, status="ok")
@@ -360,15 +383,18 @@ class CaseSandbox:
             if files:
                 modes, logs = [], []
                 for i, pf in enumerate(files):
-                    a = self._place_file(i, pf)
+                    a = self._apply_repo_diff(i, pf) if isinstance(pf, RepoDiff) else self._place_file(i, pf)
                     logs.append(_tail(a.output, 800))
                     if a.exit_code != 0:
                         result.applied, result.status = False, "apply_failed"
                         result.logs["apply"] = "\n".join(logs)
                         return result
-                    modes.append("patched" if "VUL4C_EVAL: patched" in a.output else "replaced")
+                    if isinstance(pf, RepoDiff):
+                        modes.append("upstream_commit")
+                    else:
+                        modes.append("patched" if "VUL4C_EVAL: patched" in a.output else "replaced")
                 result.applied = True
-                result.apply_mode = "patched" if "patched" in modes else "replaced"
+                result.apply_mode = next((m for m in ("upstream_commit", "patched") if m in modes), "replaced")
                 result.logs["apply"] = "\n".join(logs)
             else:
                 result.apply_mode = "unpatched"

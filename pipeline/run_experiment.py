@@ -57,7 +57,7 @@ from pipeline.task_prompts import (  # noqa: E402
     oracle_repair_answer, sanity_detection_answer,
 )
 from pipeline.vul4c_runner import (  # noqa: E402
-    CaseSandbox, PatchedFile, SandboxConfig, calibration_from, make_patched_file, tests_preserved,
+    CaseSandbox, PatchedFile, RepoDiff, SandboxConfig, calibration_from, make_patched_file, tests_preserved,
 )
 
 logger = logging.getLogger("run_experiment")
@@ -79,6 +79,9 @@ DEFAULTS: Dict[str, Any] = {
     "context": {"max_region_lines": 300, "window_lines": 30, "max_total_region_lines": 600},
     "static_analysis": {"enabled": True, "tools": ["cppcheck", "flawfinder"]},
     "sandbox": {"enabled": True, "evaluate_uncalibrated": False},
+    # Upstream fix commits used as the human fix where the benchmark's single NEW file does not
+    # build or does not block the exploit (relative to the repository root; null to disable).
+    "reference_fixes": "data/reference_fixes/manifest.json",
     "models": [],
 }
 
@@ -293,8 +296,41 @@ def build_candidate(case: PreparedCase, answers: Dict[int, str]) -> Dict[str, An
             "identical_to_reference": identical}
 
 
-def reference_payload(case: PreparedCase) -> List[PatchedFile]:
-    """The developer fix as sandbox payload (NEW content for every file)."""
+def load_reference_fixes(cfg: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Read the upstream-fix manifest: {case_key: {commit, repo, method, diff, diff_text}}."""
+    path = cfg.get("reference_fixes")
+    if not path:
+        return {}
+    p = Path(path)
+    p = p if p.is_absolute() else REPO_ROOT / p
+    if not p.exists():
+        logger.warning("reference_fixes manifest not found: %s", p)
+        return {}
+    manifest = json.loads(p.read_text(encoding="utf-8"))
+    fixes = {}
+    for key, entry in manifest.get("cases", {}).items():
+        text = (p.parent / entry["diff"]).read_text(encoding="utf-8", errors="surrogateescape")
+        fixes[key] = dict(entry, diff_text=text)
+    return fixes
+
+
+def reference_source(case: PreparedCase, fixes: Optional[Dict[str, Dict[str, Any]]] = None) -> str:
+    """Which human fix the sandbox uses for a case: the upstream commit or the benchmark NEW file."""
+    fix = (fixes or {}).get(case.case_key)
+    return f"upstream_commit:{fix['commit']}" if fix else "benchmark_file"
+
+
+def reference_payload(case: PreparedCase,
+                      fixes: Optional[Dict[str, Dict[str, Any]]] = None) -> List[Any]:
+    """The developer fix as sandbox payload.
+
+    Normally the benchmark NEW content for every file. When the manifest has an upstream fix
+    commit for the case, its whole diff is used instead (it may touch headers the benchmark
+    does not include).
+    """
+    fix = (fixes or {}).get(case.case_key)
+    if fix:
+        return [RepoDiff(fix["diff_text"], reference_source(case, fixes))]
     return [
         make_patched_file(f["file_name"], f["repo_path"], f["old_bytes"], _encode(f["new_text"], f["encoding"]),
                           make_unified_diff(f["old_text"], f["new_text"], f["header_old"], f["header_new"]))
@@ -431,9 +467,14 @@ def run_evaluation(cfg: Dict[str, Any], cases: List[PreparedCase], out: Path,
     gen_path, cal_path, eval_path = out / "generations.jsonl", out / "calibration.jsonl", out / "evaluations.jsonl"
     repair_gens = [g for g in read_jsonl(gen_path) if g["task"] == "repair"]
     use_docker = use_docker and cfg["sandbox"].get("enabled", True)
-    # A calibration that never ran (the container did not start) is retried, not kept.
+    fixes = load_reference_fixes(cfg)
+    case_map = {c.case_key: c for c in cases}
+    # A calibration that never ran (the container did not start) is retried, not kept. So is one
+    # made with a different human fix (e.g. an upstream fix commit was added for the case since).
     calibration = {c["case_key"]: c for c in latest_by(read_jsonl(cal_path), "case_key")
-                   if not any(str(r).startswith("sandbox_start_failed") for r in c.get("reasons", []))}
+                   if not any(str(r).startswith("sandbox_start_failed") for r in c.get("reasons", []))
+                   and (c["case_key"] not in case_map or
+                        c.get("reference_source", "benchmark_file") == reference_source(case_map[c["case_key"]], fixes))}
     # Records written without the sandbox (--no-docker, or Docker was unavailable) are not final:
     # when the sandbox is in use they are evaluated again and the new record supersedes the old.
     evaluated = set()
@@ -443,7 +484,6 @@ def run_evaluation(cfg: Dict[str, Any], cases: List[PreparedCase], out: Path,
         if not pending:
             evaluated.add(e["key"])
     by_case = group_by([g for g in repair_gens if g["key"] not in evaluated], "case_key")
-    case_map = {c.case_key: c for c in cases}
     sa_cfg = cfg["static_analysis"]
     tools = sa_cfg["tools"] if sa_cfg.get("enabled", True) else []
     if tools:
@@ -456,6 +496,7 @@ def run_evaluation(cfg: Dict[str, Any], cases: List[PreparedCase], out: Path,
     # "${REPO_ROOT}" in a mount is this repository, so configs work on every machine.
     sandbox_cfg.mounts = [m.replace("${REPO_ROOT}", str(REPO_ROOT)) for m in sandbox_cfg.mounts]
     sa_cache: Dict[Any, Any] = {}
+    oracle_models = {m["name"] for m in cfg.get("models", []) if m.get("provider") == "oracle"}
 
     for case_key, gens in by_case.items():
         case = case_map.get(case_key)
@@ -481,9 +522,11 @@ def run_evaluation(cfg: Dict[str, Any], cases: List[PreparedCase], out: Path,
                     vuln = sandbox.evaluate("vulnerable", None)
                     variant_cache["__vulnerable__"] = vuln
                     if case_key not in calibration:
-                        ref = sandbox.evaluate("reference", reference_payload(case))
+                        ref = sandbox.evaluate("reference", reference_payload(case, fixes))
+                        variant_cache["__reference__"] = ref
                         cal = {"case_key": case_key, "cve_id": case.cve_id,
                                **calibration_from(vuln, ref),
+                               "reference_source": reference_source(case, fixes),
                                "vulnerable": _slim(vuln), "reference": _slim(ref),
                                "timestamp": datetime.now(timezone.utc).isoformat()}
                         calibration[case_key] = cal
@@ -525,6 +568,12 @@ def run_evaluation(cfg: Dict[str, Any], cases: List[PreparedCase], out: Path,
                             variant_cache["__vulnerable__"] = sandbox.evaluate("vulnerable", None)
                         variant = variant_cache["__vulnerable__"]
                         ev["dynamic_note"] = "unchanged code; reused vulnerable-version result"
+                    elif g["model"] in oracle_models and case_key in fixes:
+                        # The oracle stands for the human fix, so it uses the same upstream diff.
+                        if "__reference__" not in variant_cache:
+                            variant_cache["__reference__"] = sandbox.evaluate("reference", reference_payload(case, fixes))
+                        variant = variant_cache["__reference__"]
+                        ev["dynamic_note"] = "oracle: same upstream fix commit as the calibration reference"
                     elif g["patch_sha256"] in variant_cache:
                         variant = variant_cache[g["patch_sha256"]]
                         ev["dynamic_note"] = "identical patch already evaluated for this case"
@@ -663,6 +712,12 @@ def run_report(cfg: Dict[str, Any], out: Path) -> Dict[str, Any]:
         "human fix blocks it). Dynamic repair metrics use calibrated cases only.",
         "",
     ]
+    upstream = [c for c in cals if c.get("calibrated") and
+                str(c.get("reference_source", "")).startswith("upstream_commit:")]
+    if upstream:
+        lines += [f"{len(upstream)} of the calibrated cases use the upstream fix commit as the human fix, because "
+                  "the benchmark's single fixed file does not build or does not block the exploit on its own "
+                  "(see `data/reference_fixes/`): " + ", ".join(f"`{c['case_key']}`" for c in upstream) + ".", ""]
     bad = [c for c in cals if not c.get("calibrated")]
     if bad:
         lines += ["Cases excluded from dynamic metrics:", ""]
@@ -721,7 +776,8 @@ def run_report(cfg: Dict[str, Any], out: Path) -> Dict[str, Any]:
     (out / "report.md").write_text("\n".join(lines), encoding="utf-8")
     summary = {"detection": det_rows, "repair": rep_rows, "repair_by_cwe_family": fam_rows,
                "side_effects": side_rows, "introduced_issues_by_cwe": cwe_rows, "significance": sig_rows,
-               "calibrated_cases": n_cal, "evaluated_cases": len(cals)}
+               "calibrated_cases": n_cal, "evaluated_cases": len(cals),
+               "upstream_reference_cases": len(upstream)}
     (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 

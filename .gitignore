@@ -21,6 +21,7 @@ core
 
 data/*
 !data/.gitkeep
+!data/reference_fixes/
 
 # Local copy of the Vul4C benchmark (third-party, contains exploits)
 dataset/
