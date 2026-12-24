@@ -174,3 +174,13 @@ class TestUpstreamReferenceInPipeline(unittest.TestCase):
         self.assertEqual(rx.reference_source(cases[0], fixes), "upstream_commit:abc123")
         self.assertEqual(rx.reference_source(cases[0], {}), "benchmark_file")
         self.assertEqual(type(rx.reference_payload(cases[0], {})[0]).__name__, "PatchedFile")
+
+
+    def test_report_lists_upstream_reference_cases(self):
+        cases, _ = rx.prepare_cases(self.cfg)
+        rx.run_generation(self.cfg, cases, self.out)
+        cfg = dict(self.cfg, reference_fixes=self.manifest)
+        self._evaluate(cfg, cases, UpstreamFakeDocker())
+        summary = rx.run_report(cfg, self.out)
+        self.assertEqual(summary["upstream_reference_cases"], 1)
+        self.assertIn("use the upstream fix commit as the human fix", (self.out / "report.md").read_text())
