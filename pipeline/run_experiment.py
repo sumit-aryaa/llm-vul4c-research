@@ -57,7 +57,7 @@ from pipeline.task_prompts import (  # noqa: E402
     oracle_repair_answer, sanity_detection_answer,
 )
 from pipeline.vul4c_runner import (  # noqa: E402
-    CaseSandbox, PatchedFile, SandboxConfig, calibration_from, make_patched_file, tests_preserved,
+    CaseSandbox, PatchedFile, RepoDiff, SandboxConfig, calibration_from, make_patched_file, tests_preserved,
 )
 
 logger = logging.getLogger("run_experiment")
@@ -79,6 +79,9 @@ DEFAULTS: Dict[str, Any] = {
     "context": {"max_region_lines": 300, "window_lines": 30, "max_total_region_lines": 600},
     "static_analysis": {"enabled": True, "tools": ["cppcheck", "flawfinder"]},
     "sandbox": {"enabled": True, "evaluate_uncalibrated": False},
+    # Upstream fix commits used as the human fix where the benchmark's single NEW file does not
+    # build or does not block the exploit (relative to the repository root; null to disable).
+    "reference_fixes": "data/reference_fixes/manifest.json",
     "models": [],
 }
 
@@ -293,8 +296,41 @@ def build_candidate(case: PreparedCase, answers: Dict[int, str]) -> Dict[str, An
             "identical_to_reference": identical}
 
 
-def reference_payload(case: PreparedCase) -> List[PatchedFile]:
-    """The developer fix as sandbox payload (NEW content for every file)."""
+def load_reference_fixes(cfg: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Read the upstream-fix manifest: {case_key: {commit, repo, method, diff, diff_text}}."""
+    path = cfg.get("reference_fixes")
+    if not path:
+        return {}
+    p = Path(path)
+    p = p if p.is_absolute() else REPO_ROOT / p
+    if not p.exists():
+        logger.warning("reference_fixes manifest not found: %s", p)
+        return {}
+    manifest = json.loads(p.read_text(encoding="utf-8"))
+    fixes = {}
+    for key, entry in manifest.get("cases", {}).items():
+        text = (p.parent / entry["diff"]).read_text(encoding="utf-8", errors="surrogateescape")
+        fixes[key] = dict(entry, diff_text=text)
+    return fixes
+
+
+def reference_source(case: PreparedCase, fixes: Optional[Dict[str, Dict[str, Any]]] = None) -> str:
+    """Which human fix the sandbox uses for a case: the upstream commit or the benchmark NEW file."""
+    fix = (fixes or {}).get(case.case_key)
+    return f"upstream_commit:{fix['commit']}" if fix else "benchmark_file"
+
+
+def reference_payload(case: PreparedCase,
+                      fixes: Optional[Dict[str, Dict[str, Any]]] = None) -> List[Any]:
+    """The developer fix as sandbox payload.
+
+    Normally the benchmark NEW content for every file. When the manifest has an upstream fix
+    commit for the case, its whole diff is used instead (it may touch headers the benchmark
+    does not include).
+    """
+    fix = (fixes or {}).get(case.case_key)
+    if fix:
+        return [RepoDiff(fix["diff_text"], reference_source(case, fixes))]
     return [
         make_patched_file(f["file_name"], f["repo_path"], f["old_bytes"], _encode(f["new_text"], f["encoding"]),
                           make_unified_diff(f["old_text"], f["new_text"], f["header_old"], f["header_new"]))
