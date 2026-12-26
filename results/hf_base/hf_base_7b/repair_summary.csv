@@ -1,2 +1,2 @@
 model,candidates,cases,calibrated_candidates,calibrated_cases,generated_rate,changed_code_rate,applied_rate,compiled_rate,exploit_blocked_rate,tests_preserved_rate,tests_unknown,new_high_static_issue_rate,secure_and_functional_rate,identical_to_reference_rate,pass@1
-qwen2.5-coder-7b-4bit,136,136,93,93,1.0,0.4559,1.0,0.8387,0.0215,1.0,60,0.0074,0.0215,0.0074,0.0215
+qwen2.5-coder-7b-4bit,136,136,103,103,1.0,0.4559,1.0,0.8544,0.0194,1.0,67,0.0074,0.0194,0.0074,0.0194

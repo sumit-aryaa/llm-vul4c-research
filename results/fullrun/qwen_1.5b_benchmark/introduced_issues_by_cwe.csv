@@ -1,2 +1,3 @@
 model,introduced_issue,count
 ollama-qwen-1.5b,CWE-457,1
+oracle,CWE-682,1

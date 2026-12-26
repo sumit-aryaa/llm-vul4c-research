@@ -1,8 +1,8 @@
 model,cwe_family,calibrated_candidates,exploit_blocked_rate,secure_and_functional_rate
-qwen2.5-coder-1.5b,bounds,50,0.02,0.02
+qwen2.5-coder-1.5b,bounds,55,0.0182,0.0182
 qwen2.5-coder-1.5b,input_validation,9,0.0,0.0
-qwen2.5-coder-1.5b,integer,16,0.0,0.0
+qwen2.5-coder-1.5b,integer,18,0.0,0.0
 qwen2.5-coder-1.5b,lifetime,3,0.0,0.0
-qwen2.5-coder-1.5b,null,10,0.1,0.1
-qwen2.5-coder-1.5b,resource,2,0.0,0.0
+qwen2.5-coder-1.5b,null,12,0.0833,0.0833
+qwen2.5-coder-1.5b,resource,3,0.0,0.0
 qwen2.5-coder-1.5b,unknown,3,0.0,0.0

@@ -25,28 +25,28 @@
       "model": "qwen2.5-coder-1.5b",
       "candidates": 136,
       "cases": 136,
-      "calibrated_candidates": 93,
-      "calibrated_cases": 93,
+      "calibrated_candidates": 103,
+      "calibrated_cases": 103,
       "generated_rate": 0.9926,
       "changed_code_rate": 0.5441,
       "applied_rate": 1.0,
-      "compiled_rate": 0.871,
-      "exploit_blocked_rate": 0.0215,
+      "compiled_rate": 0.8544,
+      "exploit_blocked_rate": 0.0194,
       "tests_preserved_rate": 1.0,
-      "tests_unknown": 61,
+      "tests_unknown": 69,
       "new_high_static_issue_rate": 0.0074,
-      "secure_and_functional_rate": 0.0215,
+      "secure_and_functional_rate": 0.0194,
       "identical_to_reference_rate": 0.0,
-      "pass@1": 0.0215
+      "pass@1": 0.0194
     }
   ],
   "repair_by_cwe_family": [
     {
       "model": "qwen2.5-coder-1.5b",
       "cwe_family": "bounds",
-      "calibrated_candidates": 50,
-      "exploit_blocked_rate": 0.02,
-      "secure_and_functional_rate": 0.02
+      "calibrated_candidates": 55,
+      "exploit_blocked_rate": 0.0182,
+      "secure_and_functional_rate": 0.0182
     },
     {
       "model": "qwen2.5-coder-1.5b",
@@ -58,7 +58,7 @@
     {
       "model": "qwen2.5-coder-1.5b",
       "cwe_family": "integer",
-      "calibrated_candidates": 16,
+      "calibrated_candidates": 18,
       "exploit_blocked_rate": 0.0,
       "secure_and_functional_rate": 0.0
     },
@@ -72,14 +72,14 @@
     {
       "model": "qwen2.5-coder-1.5b",
       "cwe_family": "null",
-      "calibrated_candidates": 10,
-      "exploit_blocked_rate": 0.1,
-      "secure_and_functional_rate": 0.1
+      "calibrated_candidates": 12,
+      "exploit_blocked_rate": 0.0833,
+      "secure_and_functional_rate": 0.0833
     },
     {
       "model": "qwen2.5-coder-1.5b",
       "cwe_family": "resource",
-      "calibrated_candidates": 2,
+      "calibrated_candidates": 3,
       "exploit_blocked_rate": 0.0,
       "secure_and_functional_rate": 0.0
     },
@@ -94,9 +94,9 @@
   "side_effects": [
     {
       "model": "qwen2.5-coder-1.5b",
-      "compiled_patches": 34,
+      "compiled_patches": 38,
       "plausible_patches": 2,
-      "compiled_with_new_issue_rate": 0.0294,
+      "compiled_with_new_issue_rate": 0.0263,
       "plausible_with_new_issue_rate": 0.0,
       "plausible_with_confirmed_issue_rate": null,
       "new_findings_in_plausible": 0,
@@ -113,6 +113,7 @@
     }
   ],
   "significance": [],
-  "calibrated_cases": 93,
-  "evaluated_cases": 136
+  "calibrated_cases": 103,
+  "evaluated_cases": 136,
+  "upstream_reference_cases": 10
 }

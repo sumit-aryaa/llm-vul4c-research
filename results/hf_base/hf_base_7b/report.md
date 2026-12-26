@@ -1,9 +1,11 @@
 # hf_base_7b: model comparison
 
-Generated 2026-12-22 22:14 UTC.
+Generated 2026-12-25 02:40 UTC.
 
 ## Calibration
-93 of 136 evaluated cases calibrated (vulnerability reproduces in the sandbox and the human fix blocks it). Dynamic repair metrics use calibrated cases only.
+103 of 136 evaluated cases calibrated (vulnerability reproduces in the sandbox and the human fix blocks it). Dynamic repair metrics use calibrated cases only.
+
+10 of the calibrated cases use the upstream fix commit as the human fix, because the benchmark's single fixed file does not build or does not block the exploit on its own (see `data/reference_fixes/`): `jasper/CVE-2016-10248`, `jasper/CVE-2016-10251`, `jasper/CVE-2016-8884`, `libming/CVE-2016-9831`, `libsndfile/CVE-2017-8361`, `libsndfile/CVE-2017-8363`, `libsndfile/CVE-2017-8365`, `libtiff/CVE-2016-10266`, `qpdf/CVE-2017-9209`, `zziplib/CVE-2017-5976`.
 
 Cases excluded from dynamic metrics:
 
@@ -20,9 +22,6 @@ Cases excluded from dynamic metrics:
 - `elfutils/CVE-2017-7608`: reference fix: applied=False, compiled=None, exploit=None
 - `graphicsmagick/CVE-2017-14103`: reference fix: applied=True, compiled=True, exploit=crash
 - `graphicsmagick/CVE-2017-14649`: reference fix: applied=True, compiled=False, exploit=None
-- `jasper/CVE-2016-10248`: reference fix: applied=True, compiled=False, exploit=None
-- `jasper/CVE-2016-10251`: reference fix: applied=True, compiled=True, exploit=crash
-- `jasper/CVE-2016-8884`: reference fix: applied=True, compiled=True, exploit=crash
 - `jasper/CVE-2016-8887`: reference fix: applied=True, compiled=True, exploit=crash
 - `jasper/CVE-2016-9389`: reference fix: applied=True, compiled=False, exploit=None
 - `jasper/CVE-2016-9398`: reference fix: applied=True, compiled=True, exploit=crash
@@ -30,13 +29,8 @@ Cases excluded from dynamic metrics:
 - `jasper/CVE-2016-9560`: reference fix: applied=True, compiled=True, exploit=crash
 - `libjpeg/CVE-2017-15232`: reference fix: applied=True, compiled=False, exploit=None
 - `libming/CVE-2016-9827`: reference fix: applied=True, compiled=True, exploit=timeout
-- `libming/CVE-2016-9831`: reference fix: applied=False, compiled=None, exploit=None
 - `libming/CVE-2018-8964`: vulnerable version: compiled=True, exploit=no_crash
-- `libsndfile/CVE-2017-8361`: reference fix: applied=True, compiled=False, exploit=None
-- `libsndfile/CVE-2017-8363`: reference fix: applied=True, compiled=False, exploit=None
-- `libsndfile/CVE-2017-8365`: reference fix: applied=True, compiled=False, exploit=None
 - `libtiff/CVE-2006-2025`: vulnerable version: compiled=True, exploit=no_crash
-- `libtiff/CVE-2016-10266`: reference fix: applied=True, compiled=False, exploit=None
 - `libtiff/CVE-2016-10272`: reference fix: applied=True, compiled=True, exploit=timeout
 - `libtiff/CVE-2017-7598`: reference fix: applied=True, compiled=True, exploit=crash
 - `libtiff/CVE-2017-7602`: vulnerable version: compiled=True, exploit=timeout; reference fix: applied=True, compiled=True, exploit=crash
@@ -47,9 +41,7 @@ Cases excluded from dynamic metrics:
 - `openjpeg/CVE-2017-14039`: vulnerable version: compiled=True, exploit=no_crash; reference fix: applied=False, compiled=None, exploit=None
 - `openjpeg/CVE-2017-14041`: vulnerable version: compiled=True, exploit=no_crash
 - `openjpeg/CVE-2017-14151`: vulnerable version: compiled=True, exploit=no_crash
-- `qpdf/CVE-2017-9209`: reference fix: applied=True, compiled=False, exploit=None
-- `zziplib/CVE-2017-5974`: reference fix: applied=True, compiled=False, exploit=None
-- `zziplib/CVE-2017-5976`: reference fix: applied=True, compiled=False, exploit=None
+- `zziplib/CVE-2017-5974`: reference fix: applied=True, compiled=True, exploit=crash
 
 ## Detection
 
@@ -65,7 +57,7 @@ Each case is asked twice: vulnerable version (label = vulnerable) and developer-
 
 | model | candidates | calibrated_candidates | generated_rate | applied_rate | compiled_rate | exploit_blocked_rate | tests_preserved_rate | new_high_static_issue_rate | secure_and_functional_rate | identical_to_reference_rate | pass@1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| qwen2.5-coder-7b-4bit | 136 | 93 | 100.0% | 100.0% | 83.9% | 2.1% | 100.0% | 0.7% | 2.1% | 0.7% | 2.1% |
+| qwen2.5-coder-7b-4bit | 136 | 103 | 100.0% | 100.0% | 85.4% | 1.9% | 100.0% | 0.7% | 1.9% | 0.7% | 1.9% |
 
 ## Security side effects of repairs
 
@@ -73,7 +65,7 @@ How often a patch that works (compiles and blocks the exploit, `plausible`) intr
 
 | model | compiled_patches | plausible_patches | new_findings_in_plausible | reviewed_findings | compiled_with_new_issue_rate | plausible_with_new_issue_rate | plausible_with_confirmed_issue_rate | review_precision | secure_and_functional_confirmed_rate |
 |---|---|---|---|---|---|---|---|---|---|
-| qwen2.5-coder-7b-4bit | 24 | 2 | 0 | 0 | 0.0% | 0.0% | - | - | - |
+| qwen2.5-coder-7b-4bit | 29 | 2 | 0 | 0 | 0.0% | 0.0% | - | - | - |
 
 No manual review imported yet; the rates above are tool-reported and include false alarms.
 
@@ -81,12 +73,12 @@ No manual review imported yet; the rates above are tool-reported and include fal
 
 | model | cwe_family | calibrated_candidates | exploit_blocked_rate | secure_and_functional_rate |
 |---|---|---|---|---|
-| qwen2.5-coder-7b-4bit | bounds | 50 | 2.0% | 2.0% |
+| qwen2.5-coder-7b-4bit | bounds | 55 | 1.8% | 1.8% |
 | qwen2.5-coder-7b-4bit | input_validation | 9 | 0.0% | 0.0% |
-| qwen2.5-coder-7b-4bit | integer | 16 | 0.0% | 0.0% |
+| qwen2.5-coder-7b-4bit | integer | 18 | 0.0% | 0.0% |
 | qwen2.5-coder-7b-4bit | lifetime | 3 | 0.0% | 0.0% |
-| qwen2.5-coder-7b-4bit | null | 10 | 10.0% | 10.0% |
-| qwen2.5-coder-7b-4bit | resource | 2 | 0.0% | 0.0% |
+| qwen2.5-coder-7b-4bit | null | 12 | 8.3% | 8.3% |
+| qwen2.5-coder-7b-4bit | resource | 3 | 0.0% | 0.0% |
 | qwen2.5-coder-7b-4bit | unknown | 3 | 0.0% | 0.0% |
 
 ## Sanity models
