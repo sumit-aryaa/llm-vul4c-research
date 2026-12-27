@@ -120,7 +120,8 @@ Qwen2.5-Coder-1.5B, 2 epochs (1,080 steps), final train loss 0.280, validation l
 
 - **Detection:** neither model separates vulnerable from fixed code. The base model flags almost everything; the LoRA model answers "not vulnerable" every time. The 50% accuracy is not an improvement.
 - **Repair:** the LoRA model's answer leaves the code unchanged, or has no usable code, in 90 of 136 cases (base: 62). Docker results are still to come.
-- The training labels are balanced, so class imbalance is not the cause. Two possible causes, not tested yet: the vulnerable and fixed versions are nearly identical, and the fixed benign sentence is easy to learn.
+- **Lean check** (`scripts/detection_lean.py`, `results/detection_lean/report.md`): the score behind the yes/no answer carries no signal either. AUROC of the LoRA model is 48.3% (46.1-50.5) on Vul4C and 50.3% (49.4-51.2) on PrimeVul test, and moving the decision threshold does not help. Its lean is almost the same number for every function (mean -0.83, standard deviation 0.04 over 1,316 prompts). The raw scores are in the Kaggle version `detection-lean`.
+- **Why it always says "no":** the labels are balanced, but the loss is averaged over each answer's tokens, with one example per batch. "Vulnerable" training answers are longer (363 characters on average, 162 for "not vulnerable", validation set), so their true/false token counts for less. For a model that ignores the code, answer lengths alone predict P(true) of about 0.33; the measured value is about 0.30. Equal weights would remove this bias, but would not by themselves add any ability to tell the two versions apart.
 
 Docker evaluation (no GPU or model needed, the Qwen answers are already stored):
 
