@@ -13,6 +13,7 @@ results/*
 !results/comparison_1.5b_vs_7b/**
 !results/finetune_1.5b_base_vs_lora/
 !results/primevul_detection/
+!results/detection_lean/
 cases/*
 !cases/README.md
 *.o
