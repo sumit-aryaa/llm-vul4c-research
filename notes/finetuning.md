@@ -107,6 +107,30 @@ The report's McNemar table tests whether the difference between base and fine-tu
 
 To run the fine-tuned model in Ollama instead, train with `--merge`, convert `checkpoints/<name>/merged` to GGUF with llama.cpp, and import it with a Modelfile. The `hf_local` route is simpler and avoids an extra quantisation step.
 
+## Results of the first full run (Dec 2026)
+
+Qwen2.5-Coder-1.5B, 2 epochs (1,080 steps), final train loss 0.280, validation loss 0.371. Answers are in `results/finetune_1.5b_base_vs_lora/` (Vul4C) and `results/primevul_detection/` (PrimeVul held-out test split).
+
+| Benchmark | Model | Recall | False-positive rate | Accuracy |
+|---|---|---|---|---|
+| Vul4C (136 cases) | base | 91.9% | 94.1% | 48.9% |
+| Vul4C (136 cases) | LoRA | 0.0% | 0.0% | 50.0% |
+| PrimeVul (355 pairs) | base | 90.7% | 91.8% | 49.4% |
+| PrimeVul (355 pairs) | LoRA | 0.0% | 0.0% | 50.0% |
+
+- **Detection:** neither model separates vulnerable from fixed code. The base model flags almost everything; the LoRA model answers "not vulnerable" every time. The 50% accuracy is not an improvement.
+- **Repair:** the LoRA model's answer leaves the code unchanged, or has no usable code, in 90 of 136 cases (base: 62). Docker results are still to come.
+- The training labels are balanced, so class imbalance is not the cause. Two possible causes, not tested yet: the vulnerable and fixed versions are nearly identical, and the fixed benign sentence is easy to learn.
+
+Docker evaluation (no GPU or model needed, the Qwen answers are already stored):
+
+```bash
+C=config/docker_eval_lora.json
+python3 pipeline/run_experiment.py --config $C --stage generate --models oracle identity --benchmark-root "$BENCH"
+python3 pipeline/run_experiment.py --config $C --stage evaluate --benchmark-root "$BENCH"
+python3 pipeline/run_experiment.py --config $C --stage report --benchmark-root "$BENCH"
+```
+
 ## Caveats to state in the paper
 
 - PrimeVul labels are automatic. The authors report 86–92% correctness in a manual check, so some training labels are wrong.
