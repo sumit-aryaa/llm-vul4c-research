@@ -28,7 +28,7 @@ Order: `MODE = "trial"` (about 1 hour) → `MODE = "train"` (one or more runs, u
 """))
 
 cells.append(code('''# ---- Settings ---------------------------------------------------------------
-MODE = "trial"            # "trial" (2,000 examples), "train" (full) or "generate"
+MODE = "trial"            # "trial" (2,000 examples), "train" (full), "generate" or "lean"
 BASE_MODEL = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 RUN_NAME = "qwen1.5b-lora"                  # folder name of the adapter under ckpt/
 BASE_NAME = "qwen2.5-coder-1.5b-hf"         # model names used in generations.jsonl
@@ -143,6 +143,7 @@ def restore(sub):
 restore(f"ckpt/{RUN_NAME}")
 restore(f"results/{EXPERIMENT_NAME}")
 restore("results/primevul_detection")
+restore("results/detection_lean")
 restore("data/finetune")
 ADAPTER = WORK / "ckpt" / RUN_NAME
 finished = (ADAPTER / "training_run.json").exists() and (ADAPTER / "adapter_model.safetensors").exists()
@@ -254,6 +255,28 @@ if MODE == "generate" and PRIMEVUL_DETECTION:
         if rc2 != 0:
             print("PrimeVul detection not finished: add this version's output as an input and run "
                   "MODE='generate' again; finished answers are kept.")
+'''))
+
+cells.append(code('''# ---- Detection check: how strongly each model leans towards "vulnerable" -----------------
+# Reads the scores of " true" and " false" instead of the answer (about 1 GPU hour, no training).
+if MODE == "lean":
+    if not finished:
+        raise SystemExit("No finished adapter found: add the version that has it as an input.")
+    pv = SCRATCH / "primevul"; pv.mkdir(exist_ok=True)
+    test_file = pv / "primevul_test_paired.jsonl"
+    if not test_file.exists():
+        run(f"wget -q -O {test_file} {PRIMEVUL_URL}{test_file.name}")
+    lean_cfg = json.loads((REPO / "config" / "experiment.json").read_text())
+    common = {"provider": "hf_local", "model": BASE_MODEL, "torch_dtype": "float16", "enabled": True,
+              **({"load_in_4bit": True} if QLORA else {})}
+    lean_cfg["models"] = [dict(common, name=BASE_NAME), dict(common, name=LORA_NAME, adapter=str(ADAPTER))]
+    lean_path = SCRATCH / "lean.config.json"; lean_path.write_text(json.dumps(lean_cfg, indent=2))
+    extra = f" --vul4c-dataset-json {VUL4C_JSON}" if VUL4C_JSON else ""
+    run_info["lean_exit_code"] = run(
+        f"{sys.executable} scripts/detection_lean.py --config {lean_path} --models {BASE_NAME} {LORA_NAME} "
+        f"--benchmark-root {BENCH}{extra} --valid {WORK / 'data' / 'finetune' / 'valid.jsonl'} "
+        f"--primevul {test_file} --out {WORK / 'results' / 'detection_lean'}",
+        timeout_h=TIME_BUDGET_HOURS, check=False, env=GPU_ENV)
 '''))
 
 cells.append(code('''# ---- Record what this run did -------------------------------------------------------
