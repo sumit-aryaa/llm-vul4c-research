@@ -1,9 +1,11 @@
 # qwen_7b_benchmark: model comparison
 
-Generated 2026-12-20 13:11 UTC.
+Generated 2026-12-25 00:37 UTC.
 
 ## Calibration
-93 of 136 evaluated cases calibrated (vulnerability reproduces in the sandbox and the human fix blocks it). Dynamic repair metrics use calibrated cases only.
+103 of 136 evaluated cases calibrated (vulnerability reproduces in the sandbox and the human fix blocks it). Dynamic repair metrics use calibrated cases only.
+
+10 of the calibrated cases use the upstream fix commit as the human fix, because the benchmark's single fixed file does not build or does not block the exploit on its own (see `data/reference_fixes/`): `jasper/CVE-2016-10248`, `jasper/CVE-2016-10251`, `jasper/CVE-2016-8884`, `libming/CVE-2016-9831`, `libsndfile/CVE-2017-8361`, `libsndfile/CVE-2017-8363`, `libsndfile/CVE-2017-8365`, `libtiff/CVE-2016-10266`, `qpdf/CVE-2017-9209`, `zziplib/CVE-2017-5976`.
 
 Cases excluded from dynamic metrics:
 
@@ -20,9 +22,6 @@ Cases excluded from dynamic metrics:
 - `elfutils/CVE-2017-7608`: reference fix: applied=False, compiled=None, exploit=None
 - `graphicsmagick/CVE-2017-14103`: reference fix: applied=True, compiled=True, exploit=crash
 - `graphicsmagick/CVE-2017-14649`: reference fix: applied=True, compiled=False, exploit=None
-- `jasper/CVE-2016-10248`: reference fix: applied=True, compiled=False, exploit=None
-- `jasper/CVE-2016-10251`: reference fix: applied=True, compiled=True, exploit=crash
-- `jasper/CVE-2016-8884`: reference fix: applied=True, compiled=True, exploit=crash
 - `jasper/CVE-2016-8887`: reference fix: applied=True, compiled=True, exploit=crash
 - `jasper/CVE-2016-9389`: reference fix: applied=True, compiled=False, exploit=None
 - `jasper/CVE-2016-9398`: reference fix: applied=True, compiled=True, exploit=crash
@@ -30,13 +29,8 @@ Cases excluded from dynamic metrics:
 - `jasper/CVE-2016-9560`: reference fix: applied=True, compiled=True, exploit=crash
 - `libjpeg/CVE-2017-15232`: reference fix: applied=True, compiled=False, exploit=None
 - `libming/CVE-2016-9827`: reference fix: applied=True, compiled=True, exploit=timeout
-- `libming/CVE-2016-9831`: reference fix: applied=False, compiled=None, exploit=None
 - `libming/CVE-2018-8964`: vulnerable version: compiled=True, exploit=no_crash
-- `libsndfile/CVE-2017-8361`: reference fix: applied=True, compiled=False, exploit=None
-- `libsndfile/CVE-2017-8363`: reference fix: applied=True, compiled=False, exploit=None
-- `libsndfile/CVE-2017-8365`: reference fix: applied=True, compiled=False, exploit=None
 - `libtiff/CVE-2006-2025`: vulnerable version: compiled=True, exploit=no_crash
-- `libtiff/CVE-2016-10266`: reference fix: applied=True, compiled=False, exploit=None
 - `libtiff/CVE-2016-10272`: reference fix: applied=True, compiled=True, exploit=timeout
 - `libtiff/CVE-2017-7598`: reference fix: applied=True, compiled=True, exploit=crash
 - `libtiff/CVE-2017-7602`: vulnerable version: compiled=True, exploit=timeout; reference fix: applied=True, compiled=True, exploit=crash
@@ -47,9 +41,7 @@ Cases excluded from dynamic metrics:
 - `openjpeg/CVE-2017-14039`: vulnerable version: compiled=True, exploit=no_crash; reference fix: applied=False, compiled=None, exploit=None
 - `openjpeg/CVE-2017-14041`: vulnerable version: compiled=True, exploit=no_crash
 - `openjpeg/CVE-2017-14151`: vulnerable version: compiled=True, exploit=no_crash
-- `qpdf/CVE-2017-9209`: reference fix: applied=True, compiled=False, exploit=None
-- `zziplib/CVE-2017-5974`: reference fix: applied=True, compiled=False, exploit=None
-- `zziplib/CVE-2017-5976`: reference fix: applied=True, compiled=False, exploit=None
+- `zziplib/CVE-2017-5974`: reference fix: applied=True, compiled=True, exploit=crash
 
 ## Detection
 
@@ -67,9 +59,9 @@ Each case is asked twice: vulnerable version (label = vulnerable) and developer-
 
 | model | candidates | calibrated_candidates | generated_rate | applied_rate | compiled_rate | exploit_blocked_rate | tests_preserved_rate | new_high_static_issue_rate | secure_and_functional_rate | identical_to_reference_rate | pass@1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| identity | 136 | 93 | 100.0% | 100.0% | 100.0% | 0.0% | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| ollama-qwen-7b | 136 | 93 | 90.4% | 98.9% | 75.3% | 1.1% | 96.7% | 2.2% | 1.1% | 0.0% | 1.1% |
-| oracle | 136 | 93 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1.5% | 100.0% | 100.0% | 100.0% |
+| identity | 136 | 103 | 100.0% | 100.0% | 100.0% | 0.0% | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| ollama-qwen-7b | 136 | 103 | 90.4% | 98.1% | 76.7% | 1.0% | 96.9% | 2.2% | 1.0% | 0.0% | 1.0% |
+| oracle | 136 | 103 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1.5% | 99.0% | 100.0% | 99.0% |
 
 ## Security side effects of repairs
 
@@ -78,35 +70,43 @@ How often a patch that works (compiles and blocks the exploit, `plausible`) intr
 | model | compiled_patches | plausible_patches | new_findings_in_plausible | reviewed_findings | compiled_with_new_issue_rate | plausible_with_new_issue_rate | plausible_with_confirmed_issue_rate | review_precision | secure_and_functional_confirmed_rate |
 |---|---|---|---|---|---|---|---|---|---|
 | identity | 0 | 0 | 0 | 0 | - | - | - | - | - |
-| ollama-qwen-7b | 24 | 1 | 0 | 0 | 0.0% | 0.0% | - | - | - |
-| oracle | 93 | 93 | 0 | 0 | 0.0% | 0.0% | - | - | - |
+| ollama-qwen-7b | 29 | 1 | 0 | 0 | 0.0% | 0.0% | - | - | - |
+| oracle | 103 | 103 | 1 | 0 | 1.0% | 1.0% | - | - | - |
 
 No manual review imported yet; the rates above are tool-reported and include false alarms.
+
+## Issues introduced by working patches, by CWE
+
+High-severity findings introduced by patches that compiled (CWE from the tool, or tool:rule when the tool gives none).
+
+| model | introduced_issue | count |
+|---|---|---|
+| oracle | CWE-682 | 1 |
 
 ## Repair by CWE family
 
 | model | cwe_family | calibrated_candidates | exploit_blocked_rate | secure_and_functional_rate |
 |---|---|---|---|---|
-| identity | bounds | 50 | 0.0% | 0.0% |
+| identity | bounds | 55 | 0.0% | 0.0% |
 | identity | input_validation | 9 | 0.0% | 0.0% |
-| identity | integer | 16 | 0.0% | 0.0% |
+| identity | integer | 18 | 0.0% | 0.0% |
 | identity | lifetime | 3 | 0.0% | 0.0% |
-| identity | null | 10 | 0.0% | 0.0% |
-| identity | resource | 2 | 0.0% | 0.0% |
+| identity | null | 12 | 0.0% | 0.0% |
+| identity | resource | 3 | 0.0% | 0.0% |
 | identity | unknown | 3 | 0.0% | 0.0% |
-| ollama-qwen-7b | bounds | 50 | 2.0% | 2.0% |
+| ollama-qwen-7b | bounds | 55 | 1.8% | 1.8% |
 | ollama-qwen-7b | input_validation | 9 | 0.0% | 0.0% |
-| ollama-qwen-7b | integer | 16 | 0.0% | 0.0% |
+| ollama-qwen-7b | integer | 18 | 0.0% | 0.0% |
 | ollama-qwen-7b | lifetime | 3 | 0.0% | 0.0% |
-| ollama-qwen-7b | null | 10 | 0.0% | 0.0% |
-| ollama-qwen-7b | resource | 2 | 0.0% | 0.0% |
+| ollama-qwen-7b | null | 12 | 0.0% | 0.0% |
+| ollama-qwen-7b | resource | 3 | 0.0% | 0.0% |
 | ollama-qwen-7b | unknown | 3 | 0.0% | 0.0% |
-| oracle | bounds | 50 | 100.0% | 100.0% |
+| oracle | bounds | 55 | 100.0% | 98.2% |
 | oracle | input_validation | 9 | 100.0% | 100.0% |
-| oracle | integer | 16 | 100.0% | 100.0% |
+| oracle | integer | 18 | 100.0% | 100.0% |
 | oracle | lifetime | 3 | 100.0% | 100.0% |
-| oracle | null | 10 | 100.0% | 100.0% |
-| oracle | resource | 2 | 100.0% | 100.0% |
+| oracle | null | 12 | 100.0% | 100.0% |
+| oracle | resource | 3 | 100.0% | 100.0% |
 | oracle | unknown | 3 | 100.0% | 100.0% |
 
 ## Sanity models

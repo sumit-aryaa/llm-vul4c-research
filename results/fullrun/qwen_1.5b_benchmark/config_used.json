@@ -59,6 +59,7 @@
       "test": 3600
     }
   },
+  "reference_fixes": "data/reference_fixes/manifest.json",
   "models": [
     {
       "name": "oracle",

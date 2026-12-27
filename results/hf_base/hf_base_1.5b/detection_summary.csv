@@ -1,0 +1,2 @@
+model,samples,valid_output_rate,tp,fp,tn,fn,accuracy,precision,recall,f1,false_positive_rate,pairs,pair_accuracy,cwe_evaluated,cwe_exact,cwe_family
+qwen2.5-coder-1.5b,272,0.9853,125,127,9,11,0.4926,0.496,0.9191,0.6443,0.9338,136,0.0368,122,0.0902,0.3934

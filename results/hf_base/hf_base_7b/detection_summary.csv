@@ -1,0 +1,2 @@
+model,samples,valid_output_rate,tp,fp,tn,fn,accuracy,precision,recall,f1,false_positive_rate,pairs,pair_accuracy,cwe_evaluated,cwe_exact,cwe_family
+qwen2.5-coder-7b-4bit,272,1.0,14,19,117,122,0.4816,0.4242,0.1029,0.1656,0.1397,136,0.0221,13,0.0769,0.3846
