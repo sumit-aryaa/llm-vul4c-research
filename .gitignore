@@ -11,6 +11,8 @@ results/*
 !results/qwen_1.5b_benchmark/**
 !results/qwen_7b_benchmark/**
 !results/comparison_1.5b_vs_7b/**
+!results/finetune_1.5b_base_vs_lora/**
+!results/primevul_detection/**
 cases/*
 !cases/README.md
 *.o
