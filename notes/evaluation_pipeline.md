@@ -224,3 +224,26 @@ In `sandbox.mounts`, `${REPO_ROOT}` stands for this repository, so the same conf
 - The CWE ground truth is the benchmark's label (for example, CWE-20 for a heap overflow). Report the `cwe_family` score alongside `cwe_exact`.
 - Static analysis runs on single files without the project's build context, so it is a differential signal, not a full audit.
 - New vulnerabilities are detected dynamically only if the case's own proof-of-concept triggers them. The sandbox runs one exploit per case, so a new memory error elsewhere in a patch is caught only by static analysis. Confirm such findings manually, as described above.
+
+## Human review of patches that block the exploit (`scripts/review_patches.py`)
+
+A patch can stop the exploit, and pass the tests, by refusing valid input or deleting code. Two people therefore judge every such patch.
+
+1. Each reviewer reads `results/patch_review/review_packet.md` alone. It shows the patch, the original code and the developers' fix, and hides the model. Do not open `sources.json` or `notes/finetuning.md` first.
+2. Each fills in only their own sheet, `reviewer_1.csv` or `reviewer_2.csv`: `real_fix`, `breaks_function` or `unsure`, plus a one-line reason.
+3. `python3 scripts/review_patches.py import` reports agreement and Cohen's kappa, and writes the disagreements to `final.csv`. Settle those together, then import again. `verdicts.json` has the counts per model.
+
+After new Docker results, run `export` again with the new result folder added. Verdicts already entered are kept.
+
+## DeepSeek V4 Pro through OpenRouter (`config/deepseek.json`)
+
+The model snapshot and the provider are fixed and thinking is off. The API key is read from `OPENROUTER_API_KEY`; never write it in a file that is committed.
+
+```bash
+read -rs OPENROUTER_API_KEY && export OPENROUTER_API_KEY     # paste the key, press Enter; it is not shown
+C=config/deepseek.json
+python3 pipeline/run_experiment.py --config $C --stage generate --max-cases 3 --benchmark-root "$BENCH"   # 9 paid requests
+python3 pipeline/run_experiment.py --config $C --stage generate --benchmark-root "$BENCH"                 # the rest
+```
+
+Check after the first command: in `results/deepseek_v4_pro/generations.jsonl` the `served` field should name the DeepSeek provider and show 0 reasoning tokens, and no record should have `finish_reason` "error". Then run `--stage evaluate` and `--stage report` on the Docker machine. `config/deepseek_pass5.json` does the same with five repair attempts per case.
