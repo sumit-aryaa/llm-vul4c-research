@@ -1,7 +1,7 @@
 {
   "experiment_name": "finetune_1.5b_base_vs_lora",
-  "output_dir": "/kaggle/working/results",
-  "benchmark_root": "/tmp/vul4c/SoK/Vul4C-Benchmark",
+  "output_dir": "results",
+  "benchmark_root": "/home/kartik/SoK/Vul4C-Benchmark",
   "cases": [],
   "max_cases": null,
   "tasks": [
@@ -39,7 +39,7 @@
     ]
   },
   "sandbox": {
-    "enabled": false,
+    "enabled": true,
     "evaluate_uncalibrated": false,
     "image": "vul4c/vul4c:4.0",
     "setup_commands": [
@@ -62,6 +62,16 @@
   "reference_fixes": "data/reference_fixes/manifest.json",
   "models": [
     {
+      "name": "oracle",
+      "provider": "oracle",
+      "enabled": true
+    },
+    {
+      "name": "identity",
+      "provider": "identity",
+      "enabled": true
+    },
+    {
       "provider": "hf_local",
       "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
       "torch_dtype": "float16",
@@ -77,5 +87,6 @@
       "adapter": "/kaggle/working/ckpt/qwen1.5b-lora"
     }
   ],
-  "vul4c_dataset_json": "/tmp/vul4c/SoK/Vul4C_Src/Vul4C.json"
+  "_comment": "Docker evaluation of the stored generations in results/finetune_1.5b_base_vs_lora (base vs LoRA, generated on Kaggle). Pass the benchmark with --benchmark-root. First run --stage generate --models oracle identity, then --stage evaluate and --stage report; the Qwen answers are not generated again.",
+  "vul4c_dataset_json": null
 }

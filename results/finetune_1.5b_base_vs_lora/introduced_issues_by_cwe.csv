@@ -1,0 +1,3 @@
+model,introduced_issue,count
+oracle,CWE-682,1
+qwen2.5-coder-1.5b-hf,CWE-457,1
