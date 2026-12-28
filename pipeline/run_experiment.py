@@ -450,6 +450,10 @@ def _generate_one(client: LLMClient, spec, task, case: PreparedCase, version, s,
         "prompt_tokens": res.prompt_tokens, "completion_tokens": res.completion_tokens,
         "latency_seconds": res.latency_seconds, "finish_reason": res.finish_reason, "error": res.error,
     })
+    # What a hosted API reports about itself: exact model, provider, hidden reasoning, cost.
+    served = {k: v for k, v in (res.raw or {}).items() if k != "finish_reason" and v is not None}
+    if served:
+        base["served"] = served
     return base
 
 
