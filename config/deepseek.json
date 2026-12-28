@@ -1,0 +1,96 @@
+{
+  "_comment": "DeepSeek V4 Pro through OpenRouter, one answer per prompt at temperature 0, same prompts as the other models. Set OPENROUTER_API_KEY in the shell, never in this file. The model snapshot and the provider are fixed, and thinking is off, so runs are comparable. Generate with --stage generate, then evaluate and report on the Docker machine.",
+  "experiment_name": "deepseek_v4_pro",
+  "output_dir": "results",
+  "benchmark_root": null,
+  "vul4c_dataset_json": null,
+  "cases": [],
+  "max_cases": null,
+  "tasks": [
+    "detection",
+    "repair"
+  ],
+  "samples_per_case": 1,
+  "temperature": 0.0,
+  "seed": 42,
+  "pass_at_k": [
+    1
+  ],
+  "detection": {
+    "max_output_tokens": 512,
+    "use_json_prefill": true
+  },
+  "repair": {
+    "max_output_tokens": 4096,
+    "prompt_version": "v1",
+    "hints": {
+      "cwe": true,
+      "sanitizer_report": false
+    }
+  },
+  "context": {
+    "max_region_lines": 300,
+    "window_lines": 30,
+    "max_total_region_lines": 600
+  },
+  "static_analysis": {
+    "enabled": true,
+    "tools": [
+      "cppcheck",
+      "flawfinder"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "evaluate_uncalibrated": false,
+    "image": "vul4c/vul4c:4.0",
+    "setup_commands": [
+      "python3 /opt/patch_pilot_metadata.py"
+    ],
+    "mounts": [
+      "${REPO_ROOT}/scripts/patch_pilot_metadata.py:/opt/patch_pilot_metadata.py:ro"
+    ],
+    "disable_network_after_checkout": true,
+    "cpus": "2",
+    "memory": "6g",
+    "run_tests": true,
+    "timeouts": {
+      "checkout": 1800,
+      "compile": 1800,
+      "reproduce": 300,
+      "test": 3600
+    }
+  },
+  "models": [
+    {
+      "name": "oracle",
+      "provider": "oracle",
+      "enabled": true
+    },
+    {
+      "name": "identity",
+      "provider": "identity",
+      "enabled": true
+    },
+    {
+      "name": "deepseek-v4-pro",
+      "provider": "openai_compatible",
+      "enabled": true,
+      "base_url": "https://openrouter.ai/api/v1",
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "timeout_seconds": 300,
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        },
+        "provider": {
+          "order": [
+            "deepseek"
+          ],
+          "allow_fallbacks": false
+        }
+      }
+    }
+  ]
+}
