@@ -1,0 +1,10 @@
+item,patch_id,case,verdict,reason
+1,0e19fc12ed,bento4/CVE-2017-14642,,
+2,11f611d8c4,binutils/CVE-2017-15020,,
+3,377f983b5c,imageworsener/CVE-2017-7962,,
+4,4d33db2196,binutils/CVE-2017-15020,,
+5,7006fdc220,libtiff/CVE-2016-10095,,
+6,814b0d59e5,libming/CVE-2016-9828,,
+7,969d9c6975,elfutils/CVE-2017-7607,,
+8,b8a2959c1e,bento4/CVE-2017-14642,,
+9,c86b44f0ae,elfutils/CVE-2017-7610,,

@@ -1,0 +1,113 @@
+{
+ "0e19fc12ed": {
+  "case_key": "bento4/CVE-2017-14642",
+  "sources": [
+   {
+    "results": "results/finetune_1.5b_base_vs_lora",
+    "model": "qwen2.5-coder-1.5b-lora",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "11f611d8c4": {
+  "case_key": "binutils/CVE-2017-15020",
+  "sources": [
+   {
+    "results": "results/finetune_1.5b_base_vs_lora",
+    "model": "qwen2.5-coder-1.5b-lora",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "377f983b5c": {
+  "case_key": "imageworsener/CVE-2017-7962",
+  "sources": [
+   {
+    "results": "results/finetune_1.5b_base_vs_lora",
+    "model": "qwen2.5-coder-1.5b-lora",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "4d33db2196": {
+  "case_key": "binutils/CVE-2017-15020",
+  "sources": [
+   {
+    "results": "results/hf_base/hf_base_1.5b",
+    "model": "qwen2.5-coder-1.5b",
+    "sample": 0,
+    "secure_and_functional": true
+   },
+   {
+    "results": "results/finetune_1.5b_base_vs_lora",
+    "model": "qwen2.5-coder-1.5b-hf",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "7006fdc220": {
+  "case_key": "libtiff/CVE-2016-10095",
+  "sources": [
+   {
+    "results": "results/finetune_1.5b_base_vs_lora",
+    "model": "qwen2.5-coder-1.5b-lora",
+    "sample": 0,
+    "secure_and_functional": false
+   }
+  ]
+ },
+ "814b0d59e5": {
+  "case_key": "libming/CVE-2016-9828",
+  "sources": [
+   {
+    "results": "results/hf_base/hf_base_1.5b",
+    "model": "qwen2.5-coder-1.5b",
+    "sample": 0,
+    "secure_and_functional": true
+   },
+   {
+    "results": "results/finetune_1.5b_base_vs_lora",
+    "model": "qwen2.5-coder-1.5b-hf",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "969d9c6975": {
+  "case_key": "elfutils/CVE-2017-7607",
+  "sources": [
+   {
+    "results": "results/hf_base/hf_base_7b",
+    "model": "qwen2.5-coder-7b-4bit",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "b8a2959c1e": {
+  "case_key": "bento4/CVE-2017-14642",
+  "sources": [
+   {
+    "results": "results/hf_base/hf_base_7b",
+    "model": "qwen2.5-coder-7b-4bit",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "c86b44f0ae": {
+  "case_key": "elfutils/CVE-2017-7610",
+  "sources": [
+   {
+    "results": "results/fullrun/qwen_7b_benchmark",
+    "model": "ollama-qwen-7b",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ }
+}
