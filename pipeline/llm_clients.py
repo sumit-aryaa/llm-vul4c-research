@@ -360,6 +360,11 @@ class OpenAICompatibleClient(_HTTPClient):
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
         data = self._request(f"{self.base_url}/chat/completions", headers, body)
         choice = (data.get("choices") or [{}])[0]
+        # Routers such as OpenRouter can answer HTTP 200 with an error inside. Raise, so the record
+        # is marked as an error and asked again on the next run, not stored as an empty answer.
+        problem = data.get("error") or choice.get("error")
+        if problem or not data.get("choices"):
+            raise LLMClientError(f"API returned an error: {json.dumps(problem or data)[:500]}")
         usage = data.get("usage") or {}
         reason = choice.get("finish_reason") or "stop"
         return GenerationResult(
@@ -367,7 +372,9 @@ class OpenAICompatibleClient(_HTTPClient):
             prompt_tokens=usage.get("prompt_tokens"),
             completion_tokens=usage.get("completion_tokens"),
             finish_reason="length" if reason == "length" else "stop",
-            raw={"finish_reason": reason, "model": data.get("model")},
+            raw={"finish_reason": reason, "model": data.get("model"), "provider": data.get("provider"),
+                 "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+                 "cost": usage.get("cost")},
         )
 
 
