@@ -1,0 +1,97 @@
+{
+  "_comment": "Diagnosis of five cases that failed calibration, with repaired recipes (scripts/repair_exploit_recipes.py) and two more crash patterns. Sanity models only; no LLM is called. See notes/calibration_failures.md.",
+  "experiment_name": "calibration_check",
+  "output_dir": "results",
+  "benchmark_root": null,
+  "vul4c_dataset_json": null,
+  "cases": [
+    "openjpeg/CVE-2017-14041",
+    "bento4/CVE-2017-14646",
+    "libtiff/CVE-2006-2025",
+    "ngiflib/CVE-2018-10717",
+    "libming/CVE-2018-8964"
+  ],
+  "max_cases": null,
+  "tasks": [
+    "repair"
+  ],
+  "samples_per_case": 1,
+  "temperature": 0.0,
+  "seed": 42,
+  "pass_at_k": [
+    1
+  ],
+  "detection": {
+    "max_output_tokens": 512,
+    "use_json_prefill": true
+  },
+  "repair": {
+    "max_output_tokens": 4096,
+    "prompt_version": "v1",
+    "hints": {
+      "cwe": true,
+      "sanitizer_report": false
+    }
+  },
+  "context": {
+    "max_region_lines": 300,
+    "window_lines": 30,
+    "max_total_region_lines": 600
+  },
+  "static_analysis": {
+    "enabled": true,
+    "tools": [
+      "cppcheck",
+      "flawfinder"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "evaluate_uncalibrated": false,
+    "image": "vul4c/vul4c:4.0",
+    "setup_commands": [
+      "python3 /opt/patch_pilot_metadata.py",
+      "python3 /opt/repair_exploit_recipes.py"
+    ],
+    "mounts": [
+      "${REPO_ROOT}/scripts/patch_pilot_metadata.py:/opt/patch_pilot_metadata.py:ro",
+      "${REPO_ROOT}/scripts/repair_exploit_recipes.py:/opt/repair_exploit_recipes.py:ro"
+    ],
+    "disable_network_after_checkout": true,
+    "cpus": "2",
+    "memory": "6g",
+    "run_tests": true,
+    "timeouts": {
+      "checkout": 1800,
+      "compile": 1800,
+      "reproduce": 300,
+      "test": 3600
+    },
+    "crash_patterns": [
+      "ERROR: AddressSanitizer",
+      "ERROR: LeakSanitizer",
+      "UndefinedBehaviorSanitizer",
+      "runtime error:",
+      "ERROR: MemorySanitizer",
+      "Segmentation fault",
+      "SEGV on unknown address",
+      "stack smashing detected",
+      "Assertion .* failed",
+      "\\(core dumped\\)",
+      "AddressSanitizer CHECK failed",
+      "AddressSanitizer failed to allocate"
+    ]
+  },
+  "models": [
+    {
+      "name": "oracle",
+      "provider": "oracle",
+      "enabled": true
+    },
+    {
+      "name": "identity",
+      "provider": "identity",
+      "enabled": true
+    }
+  ]
+}
