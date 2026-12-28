@@ -14,6 +14,9 @@ results/*
 !results/finetune_1.5b_base_vs_lora/
 !results/primevul_detection/
 !results/detection_lean/
+!results/patch_review/
+!results/deepseek_v4_pro/
+!results/deepseek_v4_pro_pass5/
 cases/*
 !cases/README.md
 *.o
