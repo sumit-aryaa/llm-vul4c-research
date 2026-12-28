@@ -1,0 +1,66 @@
+# Why 33 cases fail calibration
+
+Status on 28 Dec 2026, from the stored logs in `results/finetune_1.5b_base_vs_lora/calibration.jsonl` and native rebuilds outside Docker. **The Docker check below has not been run yet, so the usable set is still 103 cases.**
+
+## Summary
+
+The 33 failures are not all benchmark faults, so do not report "33 of 136 Vul4C cases are broken".
+
+| Group | Cases | Cause |
+|---|---|---|
+| Recipe or tool fault in Vul4C | 8 | Exploit name wrong (openjpeg, 5), sanitizer flags lost (bento4, 2; also the openjpeg 5), exploit not copied (libming CVE-2018-8964) |
+| Our setup | 2 | Crash message not in our pattern list (libtiff CVE-2006-2025), no display in the container (ngiflib CVE-2018-10717) |
+| Exploit side, not settled | 3 | libzip CVE-2017-14107, libtiff CVE-2017-7602, binutils CVE-2017-9040 |
+| Human fix does not apply | 5 | See the table below |
+| Human fix does not compile | 6 | See the table below |
+| Human fix applied, crash or timeout remains | 9 | See the table below |
+
+## Exploit side: the vulnerable build does not crash (13)
+
+"Reproduced" means: rebuilt here with the fault repaired, the exploit gives a sanitizer error and the human fix removes it. The compiler was GCC 13, not the image's compiler.
+
+| Case | Cause | Evidence |
+|---|---|---|
+| openjpeg CVE-2016-7445, CVE-2017-12982, CVE-2017-14039, CVE-2017-14041, CVE-2017-14151 | The recipe uses `../VUL4C/exploit`; the file is shipped as `exploit.ppm/.bmp/.tif/.pgx`. The log says "Unknown input file format". The sanitizer flags are lost too. | Reproduced, all 5 |
+| bento4 CVE-2017-14639, CVE-2017-14646 | `vul4c compile` runs each line in a new shell, so `export CFLAGS=...` never reaches `cmake`. The build has no AddressSanitizer. | Reproduced, both. Without the flags the same input exits normally. |
+| ngiflib CVE-2018-10717 | The viewer needs a display ("Error opening terminal: unknown"). The fixed viewer then loops until stopped. | Reproduced with SDL's dummy driver: no crash with the fix within the time limit |
+| libtiff CVE-2006-2025 | The exploit works, but prints `AddressSanitizer CHECK failed`, which our crash patterns miss. This is also the expected output in the case's README. | Stored log |
+| libming CVE-2018-8964 | Checkout copies only files named `exploit*`; the inputs are in `libming_poc/`. | Stored log ("can't seem to read the file"). Not rebuilt: it does not compile here. |
+| libzip CVE-2017-14107 | Process "Killed". The README expects a failed 827 GB allocation. Probably a memory-limit or overcommit effect. | Not tested |
+| libtiff CVE-2017-7602 | Timeout on the vulnerable build. The README expects a signed-overflow report. | Not tested |
+| binutils CVE-2017-9040 | Same missed message as CVE-2006-2025, **and** the benchmark's fixed file does not compile. | Stored log |
+
+## Fix side: the exploit works, the human fix does not pass (20)
+
+| Case | What happens |
+|---|---|
+| audiofile CVE-2017-6830, CVE-2017-6834, CVE-2017-6836; binutils CVE-2017-9043 | A hunk of the benchmark's fix does not match the checkout |
+| elfutils CVE-2017-7608 | Our file lookup finds no `linux-core-attach.c` in the checkout |
+| binutils CVE-2017-15024, CVE-2017-9042; graphicsmagick CVE-2017-14649; jasper CVE-2016-9389, CVE-2016-9557; libjpeg CVE-2017-15232 | The fixed file does not compile in the checkout. Where the log shows it, the file uses names defined elsewhere (`JERR_BAD_PARAM`, `jas_ulong`, `number_expected`). |
+| jasper CVE-2016-9398 | The assertion is gone, but an older undefined-shift report remains and counts as a crash |
+| libtiff CVE-2017-7598 | The division by zero is gone, but the program then stops on a different assertion |
+| jasper CVE-2016-8887, CVE-2016-9560; binutils CVE-2017-9038; graphicsmagick CVE-2017-14103; zziplib CVE-2017-5974 | Still crashes with the fix. Cause not yet known. |
+| libming CVE-2016-9827; libtiff CVE-2016-10272 | Timeout with the fix. Cause not yet known. |
+
+CVE-2016-9398 and CVE-2017-7598 show a limit of our rule "any crash counts". Comparing the crash location before and after would treat them differently. Decide this before the final runs.
+
+## Effect on existing results
+
+- The lost flags also affect six **usable** cases: bento4 CVE-2017-14638, CVE-2017-14640, CVE-2017-14642, CVE-2017-14643, jasper CVE-2017-6850 and libjpeg CVE-2018-19664. They crash without the sanitizer, but a patch that leaves silent memory damage could pass. Two model patches pass there, both for CVE-2017-14642 (7B and LoRA). Rebuilt here with AddressSanitizer, both still stop the exploit.
+- No stored model result marked `no_crash` contains a sanitizer stack trace, so we found no success caused by the missed message.
+- imageworsener CVE-2017-8326 is usable, but both of its runs end in "Killed". Check it by hand.
+
+## What the Vul4C paper says
+
+The benchmark section describes running the exploits on the rebuilt vulnerable programs. We found no statement that they were also run on the human-fixed programs. The tool has a `vul4c validate` command that does both, so ask the authors before claiming that they did not.
+
+## Docker check (five cases)
+
+`config/calibration_check.json` uses `scripts/repair_exploit_recipes.py` and two more crash patterns. It runs only the sanity models: no GPU, no API key. The old configs do not use the repaired recipes, so their results stay as they are.
+
+```bash
+git pull
+python3 pipeline/run_experiment.py --config config/calibration_check.json --benchmark-root /path/to/Vul4C-Benchmark --stage all
+```
+
+Expected: `calibrated: true` for openjpeg CVE-2017-14041, bento4 CVE-2017-14646, libtiff CVE-2006-2025 and ngiflib CVE-2018-10717. libming CVE-2018-8964 is an open question. Then commit `results/calibration_check/`.
