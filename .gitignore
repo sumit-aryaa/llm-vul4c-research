@@ -15,6 +15,7 @@ results/*
 !results/primevul_detection/
 !results/detection_lean/
 !results/patch_review/
+!results/calibration_check/
 !results/deepseek_v4_pro/
 !results/deepseek_v4_pro_pass5/
 cases/*
