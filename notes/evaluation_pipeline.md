@@ -229,7 +229,7 @@ In `sandbox.mounts`, `${REPO_ROOT}` stands for this repository, so the same conf
 
 A patch can stop the exploit, and pass the tests, by refusing valid input or deleting code. Two people therefore judge every such patch.
 
-1. Each reviewer reads `results/patch_review/review_packet.md` alone. It shows the patch, the original code and the developers' fix, and hides the model. Do not open `sources.json` or `notes/finetuning.md` first.
+1. Each reviewer follows `results/patch_review/HOW_TO_REVIEW.md` alone, without AI. The packet shows the patch, the original code and the developers' fix, and hides the model.
 2. Each fills in only their own sheet, `reviewer_1.csv` or `reviewer_2.csv`: `real_fix`, `breaks_function` or `unsure`, plus a one-line reason.
 3. `python3 scripts/review_patches.py import` reports agreement and Cohen's kappa, and writes the disagreements to `final.csv`. Settle those together, then import again. `verdicts.json` has the counts per model.
 
@@ -237,7 +237,7 @@ After new Docker results, run `export` again with the new result folder added. V
 
 ## DeepSeek V4 Pro through OpenRouter (`config/deepseek.json`)
 
-The model snapshot and the provider are fixed and thinking is off. The API key is read from `OPENROUTER_API_KEY`; never write it in a file that is committed.
+The model snapshot and the provider are fixed and thinking is off. Both DeepSeek configs use the repaired exploit recipes (`notes/calibration_failures.md`), so they cover cases that the older runs lack. Until the older models are re-tested on those cases, compare models only on the cases they share. The API key is read from `OPENROUTER_API_KEY`; never write it in a file that is committed.
 
 ```bash
 read -rs OPENROUTER_API_KEY && export OPENROUTER_API_KEY     # paste the key, press Enter; it is not shown
