@@ -12,7 +12,7 @@ Verdicts: real_fix, breaks_function, unsure.
 
 Usage:
   python3 scripts/review_patches.py export --benchmark-root /path/to/Vul4C-Benchmark \\
-      --results results/fullrun/* results/hf_base/* results/finetune_1.5b_base_vs_lora
+      --results results/fullrun/* results/hf_base/* results/finetune_1.5b_base_vs_lora results/finetune/finetune_*
   python3 scripts/review_patches.py import
 """
 
@@ -71,7 +71,10 @@ def test_note(it: Dict[str, Any]) -> str:
     t = it["tests"]
     if not t:
         return "no test results for this case"
-    return f"{t.get('pass', 0)} of {t.get('total', 0)} pass, {t.get('fail', 0)} fail"
+    note = f"{t.get('pass', 0)} of {t.get('total', 0)} pass, {t.get('fail', 0)} fail"
+    if t.get("fail") and it.get("tests_preserved") is not None:
+        note += " (no worse than with the developers' fix)" if it["tests_preserved"] else " (worse than with the developers' fix)"
+    return note
 
 
 def original_code(case_dir: Path, patch: str) -> str:
@@ -104,8 +107,9 @@ def export(folders: List[Path], bench: Path, out: Path) -> List[Dict[str, Any]]:
     fixes = load_reference_fixes({"reference_fixes": "data/reference_fixes/manifest.json"})
     out.mkdir(parents=True, exist_ok=True)
     md = ["# Patch review packet", "",
-          "Every patch below stops the exploit. Decide whether it is a real fix. Model names are hidden; do not "
-          "open `sources.json` or `notes/finetuning.md` before you finish, and do not discuss items yet.", "",
+          "Every patch below stops the exploit. Decide whether it is a real fix. Read `HOW_TO_REVIEW.md` first. "
+          "Model names are hidden: do not open `sources.json` or anything in `notes/` before you finish, do not "
+          "use an AI tool, and do not discuss items yet.", "",
           "| Verdict | Use it when |", "|---|---|",
           "| `real_fix` | The dangerous operation is prevented and valid input still works. |",
           "| `breaks_function` | It stops the crash by deleting code or refusing input that should work. |",
@@ -137,7 +141,7 @@ def read_sheet(path: Path) -> List[Dict[str, str]]:
     if not path.exists():
         return []
     with open(path, encoding="utf-8-sig", newline="") as fh:
-        return list(csv.DictReader(fh))
+        return list(csv.DictReader(line for line in fh if line.strip(" ,\r\n")))    # editors add blank lines
 
 
 def write_sheet(path: Path, rows: List[Dict[str, Any]]) -> None:
