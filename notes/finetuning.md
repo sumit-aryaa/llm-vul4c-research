@@ -134,6 +134,22 @@ python3 pipeline/run_experiment.py --config $C --stage evaluate --benchmark-root
 python3 pipeline/run_experiment.py --config $C --stage report --benchmark-root "$BENCH"
 ```
 
+## Second run: 1.5B and 7B (Dec 2026)
+
+Trained and evaluated on PC-2, on the same training pairs for both sizes. Results are in `results/finetune/`. The 7B model uses 4-bit QLoRA. The 1.5B run is a separate training run from the Kaggle one above. Report both; do not pick the better one.
+
+| Repair, 103 usable cases | Exploit blocked | `secure_and_functional` | Paired test, base vs LoRA |
+|---|---|---|---|
+| 1.5B base | 2 | 2 | |
+| 1.5B LoRA | 4 | 4 | p = 0.63 |
+| 7B base (4-bit) | 2 | 2 | |
+| 7B LoRA (4-bit) | 8 | 7 | p = 0.063 (fixed), p = 0.031 (exploit blocked) |
+
+- **7B repair is a promising sign, not a proven gain.** The headline metric misses the 0.05 level. The exploit-blocked result passes it alone, but not after correcting for the two model sizes and two outcomes tested here.
+- **Detection did not improve.** Both LoRA models answer "not vulnerable" to every prompt, on Vul4C and on PrimeVul. The 7B base flags 10.3% of vulnerable and 14.0% of fixed Vul4C functions. AUROC of the 7B LoRA model is 54.1% on Vul4C (50.2-58.1) and 52.1% on PrimeVul test (49.4-55.0).
+- **Reading the seven counted 7B patches** (AI reading, to be confirmed by human reviewers): elfutils CVE-2017-7607 and libzip CVE-2017-12858 equal the developers' fix. elfutils CVE-2017-7611 adds the missing size check. bento4 CVE-2017-14642 (same patch as the base), audiofile CVE-2017-6838 and libming CVE-2016-9264 look plausible but differ from the developers' fix. imagemagick CVE-2017-12877 deletes the image-list clean-up, so it may break normal files.
+- libtiff CVE-2016-9273 blocks the exploit but fails 69 of 81 tests, so it is not counted.
+
 ## Caveats to state in the paper
 
 - PrimeVul labels are automatic. The authors report 86–92% correctness in a manual check, so some training labels are wrong.
