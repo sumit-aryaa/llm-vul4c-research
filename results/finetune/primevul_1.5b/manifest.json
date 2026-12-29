@@ -1,0 +1,18 @@
+{
+  "input_records": 870,
+  "skipped_duplicate_in_pair_key": 10,
+  "skipped_unpaired_function": 46,
+  "pairs_loaded": 407,
+  "removed_too_long": 51,
+  "removed_no_code_change": 1,
+  "pairs_used": 355,
+  "inputs": [
+    "primevul_test_paired.jsonl"
+  ],
+  "input_sha256": {
+    "primevul_test_paired.jsonl": "384758c25142b640f1768bb0d334c43f315c580022ae94973c66e77128fb3821"
+  },
+  "vul4c_filter": true,
+  "max_lines": 300,
+  "max_pairs": null
+}

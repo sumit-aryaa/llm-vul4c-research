@@ -1,0 +1,330 @@
+{
+  "finished": "2026-12-27T04:07:31.920082+00:00",
+  "base_model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "args": {
+    "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "data": "data/finetune",
+    "output": "checkpoints/qwen7b-qlora",
+    "qlora": true,
+    "epochs": 2.0,
+    "lr": 0.0002,
+    "batch_size": 1,
+    "grad_accum": 16,
+    "max_length": 3072,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "max_train_examples": null,
+    "gradient_checkpointing": true,
+    "save_steps": 100,
+    "resume": true,
+    "merge": false,
+    "seed": 42,
+    "dry_run": false
+  },
+  "train_stats": {
+    "examples": 9147,
+    "kept": 8633,
+    "skipped_too_long": 514,
+    "by_task": {
+      "detection": 5996,
+      "repair": 2637
+    },
+    "tokens_median": 1017,
+    "tokens_p95": 2526,
+    "tokens_max": 3072,
+    "supervised_tokens": 1869382
+  },
+  "valid_stats": {
+    "examples": 501,
+    "kept": 471,
+    "skipped_too_long": 30,
+    "by_task": {
+      "detection": 330,
+      "repair": 141
+    },
+    "tokens_median": 1042,
+    "tokens_p95": 2497,
+    "tokens_max": 3044,
+    "supervised_tokens": 102827
+  },
+  "train_loss": 0.3043664980817724,
+  "eval": {
+    "eval_loss": 0.3365709185600281,
+    "eval_runtime": 198.9452,
+    "eval_samples_per_second": 2.367,
+    "eval_steps_per_second": 2.367,
+    "epoch": 2.0
+  },
+  "data_sha256": {
+    "train.jsonl": "6b8f90377dc5f5e2aef50b79c8c878632669af2e75ffcf5e3e84a7693e42a9e5",
+    "valid.jsonl": "8bfab6edf717d1640004c80cef75f98e0e21e4a703364ccb3b7addbd7230f36d"
+  },
+  "data_manifest": {
+    "inputs": [
+      "/home/kartik/primevul/primevul_train_paired.jsonl",
+      "/home/kartik/primevul/primevul_valid_paired.jsonl"
+    ],
+    "tasks": [
+      "detection",
+      "repair"
+    ],
+    "settings": {
+      "max_lines": 300,
+      "valid_fraction": 0.05,
+      "seed": 42,
+      "exclude_test_projects": true,
+      "cwe_hint": true,
+      "max_pairs": null
+    },
+    "leakage_check": "vul4c",
+    "test_fingerprint": {
+      "cves": 144,
+      "commits": 69,
+      "projects": [
+        "audiofile",
+        "bento4",
+        "binutils",
+        "elfutils",
+        "gilcc",
+        "graphicsmagick",
+        "imagemagick",
+        "imageworsener",
+        "jasper",
+        "jhead",
+        "libarchive",
+        "libcroco",
+        "libdwarf",
+        "libdwarfcode",
+        "libjpeg",
+        "libjpegturbo",
+        "libming",
+        "libsndfile",
+        "libtiff",
+        "libxml2",
+        "libzip",
+        "libzzip",
+        "ngiflib",
+        "openjpeg",
+        "qpdf",
+        "sourcepackages",
+        "zziplib"
+      ],
+      "code_fingerprints": 515
+    },
+    "filtering": {
+      "input_records": 8538,
+      "pairs_loaded": 3965,
+      "removed_duplicate_pair": 1,
+      "removed_leak_commit": 1,
+      "removed_leak_cve": 30,
+      "removed_leak_project": 231,
+      "removed_no_code_change": 1,
+      "removed_too_long": 485,
+      "skipped_duplicate_in_pair_key": 50,
+      "skipped_unpaired_function": 558
+    },
+    "removed_projects_top": [
+      [
+        "ImageMagick",
+        104
+      ],
+      [
+        "ImageMagick6",
+        24
+      ],
+      [
+        "openjpeg",
+        17
+      ],
+      [
+        "libxml2",
+        14
+      ],
+      [
+        "libarchive",
+        13
+      ],
+      [
+        "jasper",
+        11
+      ],
+      [
+        "libtiff",
+        9
+      ],
+      [
+        "libsndfile",
+        9
+      ],
+      [
+        "file",
+        6
+      ],
+      [
+        "qpdf",
+        6
+      ],
+      [
+        "libjpeg-turbo",
+        5
+      ],
+      [
+        "zziplib",
+        5
+      ],
+      [
+        "audiofile",
+        2
+      ],
+      [
+        "imageworsener",
+        1
+      ],
+      [
+        "libdwarf",
+        1
+      ],
+      [
+        "Bento4",
+        1
+      ],
+      [
+        "libjpeg",
+        1
+      ],
+      [
+        "libdwarf-code",
+        1
+      ],
+      [
+        "libcroco",
+        1
+      ]
+    ],
+    "output": {
+      "train_detection": 6098,
+      "train_pairs": 3049,
+      "train_repair": 3049,
+      "valid_detection": 334,
+      "valid_pairs": 167,
+      "valid_repair": 167
+    },
+    "cwe_distribution_top": [
+      [
+        "CWE-119",
+        401
+      ],
+      [
+        "CWE-125",
+        312
+      ],
+      [
+        "CWE-20",
+        279
+      ],
+      [
+        "CWE-787",
+        262
+      ],
+      [
+        "CWE-200",
+        193
+      ],
+      [
+        "CWE-476",
+        189
+      ],
+      [
+        "CWE-416",
+        156
+      ],
+      [
+        "CWE-264",
+        123
+      ],
+      [
+        "CWE-190",
+        121
+      ],
+      [
+        "CWE-703",
+        120
+      ],
+      [
+        "CWE-399",
+        112
+      ],
+      [
+        "CWE-189",
+        106
+      ],
+      [
+        "CWE-362",
+        62
+      ],
+      [
+        "CWE-401",
+        55
+      ],
+      [
+        "CWE-369",
+        52
+      ],
+      [
+        "CWE-284",
+        52
+      ],
+      [
+        "CWE-310",
+        50
+      ],
+      [
+        "CWE-415",
+        44
+      ],
+      [
+        "CWE-120",
+        40
+      ],
+      [
+        "CWE-835",
+        35
+      ],
+      [
+        "CWE-22",
+        29
+      ],
+      [
+        "CWE-617",
+        24
+      ],
+      [
+        "CWE-772",
+        23
+      ],
+      [
+        "CWE-269",
+        19
+      ],
+      [
+        "CWE-78",
+        19
+      ]
+    ]
+  },
+  "versions": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.27.1",
+    "peft": "0.22.0"
+  }
+}

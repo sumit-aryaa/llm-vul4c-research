@@ -1,0 +1,11 @@
+model,table,metric,rate,k,n,ci95_low,ci95_high
+qwen2.5-coder-1.5b,detection,valid_output_rate,0.9972,708,710,0.9898,0.9992
+qwen2.5-coder-1.5b-lora,detection,valid_output_rate,1.0,710,710,0.9946,1.0
+qwen2.5-coder-1.5b,detection,accuracy,0.4915,349,710,0.4549,0.5283
+qwen2.5-coder-1.5b-lora,detection,accuracy,0.5,355,710,0.4633,0.5367
+qwen2.5-coder-1.5b,detection,recall,0.907,322,355,0.8723,0.933
+qwen2.5-coder-1.5b-lora,detection,recall,0.0,0,355,0.0,0.0107
+qwen2.5-coder-1.5b,detection,false_positive_rate,0.9239,328,355,0.8916,0.9472
+qwen2.5-coder-1.5b-lora,detection,false_positive_rate,0.0,0,355,0.0,0.0107
+qwen2.5-coder-1.5b,detection,pair_accuracy,0.0085,3,355,0.0029,0.0245
+qwen2.5-coder-1.5b-lora,detection,pair_accuracy,0.0,0,355,0.0,0.0107
