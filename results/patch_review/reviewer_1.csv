@@ -1,10 +1,11 @@
+
 item,patch_id,case,verdict,reason
-1,0e19fc12ed,bento4/CVE-2017-14642,,
-2,11f611d8c4,binutils/CVE-2017-15020,,
-3,377f983b5c,imageworsener/CVE-2017-7962,,
-4,4d33db2196,binutils/CVE-2017-15020,,
-5,7006fdc220,libtiff/CVE-2016-10095,,
-6,814b0d59e5,libming/CVE-2016-9828,,
-7,969d9c6975,elfutils/CVE-2017-7607,,
-8,b8a2959c1e,bento4/CVE-2017-14642,,
-9,c86b44f0ae,elfutils/CVE-2017-7610,,
+1,0e19fc12ed,bento4/CVE-2017-14642,breaks_function,"AI review - The 255-byte limit skips longer valid MP4 handler names that the developer fix still reads."
+2,11f611d8c4,binutils/CVE-2017-15020,unsure,"AI review - The patch rejects unknown field types, but I could not verify that reads of known fields stay inside the debug record."
+3,377f983b5c,imageworsener/CVE-2017-7962,breaks_function,"AI review - The patch looks for a file header inside an image descriptor, so it can reject a valid GIF or read its dimensions incorrectly."
+4,4d33db2196,binutils/CVE-2017-15020,unsure,"AI review - The new error message and return handle unknown forms, but I could not verify that the line table is read within its limits."
+5,7006fdc220,libtiff/CVE-2016-10095,breaks_function,"AI review - The new default error can reject ordinary TIFF tags that should be processed later, and the packet reports 69 of 81 tests failed."
+6,814b0d59e5,libming/CVE-2016-9828,real_fix,"AI review - Known SWF blocks still reach their handlers, and both fixes stop before the unsafe fallback for unknown blocks."
+7,969d9c6975,elfutils/CVE-2017-7607,real_fix,"AI review - Both fixes reject the first index outside the symbol chain while keeping every valid index in range."
+8,b8a2959c1e,bento4/CVE-2017-14642,unsure,"AI review - The length check comes after subtraction, and I could not verify safe handling of a short MP4 header or a failed allocation."
+9,c86b44f0ae,elfutils/CVE-2017-7610,breaks_function,"AI review - The patch removes the warning for unsupported group flags, so the ELF validator loses a check that the developer fix preserves."
