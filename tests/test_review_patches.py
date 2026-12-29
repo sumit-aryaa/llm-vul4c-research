@@ -72,6 +72,17 @@ class TestReviewPatches(unittest.TestCase):
         self.assertEqual(sorted(res["verdicts"].values()), ["breaks_function", "real_fix"])
         self.assertEqual(sum(sum(m.values()) for m in res["by_model"].values()), 3)
 
+    def test_blank_lines_in_a_sheet_are_ignored(self):
+        path = self.out / "reviewer_1.csv"
+        rows = rp.read_sheet(path)
+        path.write_text("\n" + path.read_text() + ",,,,\n\n")
+        self.assertEqual(rp.read_sheet(path), rows)
+
+    def test_note_compares_failing_tests_with_the_human_fix(self):
+        t = {"pass": 79, "total": 86, "fail": 7}
+        self.assertIn("no worse", rp.test_note({"tests": t, "tests_preserved": True}))
+        self.assertIn("(worse", rp.test_note({"tests": t, "tests_preserved": False}))
+
     def test_new_export_keeps_verdicts_and_bad_label_is_reported(self):
         self.fill("reviewer_1", ["real_fix", "maybe"])
         rp.export([self.tmp / "run_a", self.tmp / "run_b"], self.tmp / "bench", self.out)
