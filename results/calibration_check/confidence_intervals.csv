@@ -1,0 +1,13 @@
+model,table,metric,rate,k,n,ci95_low,ci95_high
+identity,repair,changed_code_rate,0.0,0,5,0.0,0.4345
+oracle,repair,changed_code_rate,1.0,5,5,0.5655,1.0
+identity,repair,new_high_static_issue_rate,0.0,0,5,0.0,0.4345
+oracle,repair,new_high_static_issue_rate,0.0,0,5,0.0,0.4345
+identity,repair,compiled_rate,1.0,5,5,0.5655,1.0
+oracle,repair,compiled_rate,1.0,5,5,0.5655,1.0
+identity,repair,exploit_blocked_rate,0.0,0,5,0.0,0.4345
+oracle,repair,exploit_blocked_rate,1.0,5,5,0.5655,1.0
+identity,repair,secure_and_functional_rate,0.0,0,5,0.0,0.4345
+oracle,repair,secure_and_functional_rate,1.0,5,5,0.5655,1.0
+oracle,side_effects,compiled_with_new_issue_rate,0.0,0,5,0.0,0.4345
+oracle,side_effects,plausible_with_new_issue_rate,0.0,0,5,0.0,0.4345

@@ -1,0 +1,46 @@
+{
+  "prepared": [
+    {
+      "case": "openjpeg/CVE-2017-14041",
+      "cwe": "CWE-787",
+      "regions": [
+        "convert.c (lines 1139-1291)"
+      ]
+    },
+    {
+      "case": "bento4/CVE-2017-14646",
+      "cwe": "CWE-125",
+      "regions": [
+        "Ap4AvccAtom.cpp (lines 138-168)",
+        "Ap4HvccAtom.cpp (lines 245-302)"
+      ]
+    },
+    {
+      "case": "libtiff/CVE-2006-2025",
+      "cwe": "CWE-000",
+      "regions": [
+        "tif_dirread.c (lines 963-1004)"
+      ]
+    },
+    {
+      "case": "ngiflib/CVE-2018-10717",
+      "cwe": "CWE-787",
+      "regions": [
+        "ngiflib.c (lines 387-566)"
+      ]
+    },
+    {
+      "case": "libming/CVE-2018-8964",
+      "cwe": "CWE-416",
+      "regions": [
+        "decompile.c (lines 18-79)",
+        "decompile.c (lines 303-370)",
+        "decompile.c (lines 372-420)",
+        "decompile.c (lines 734-739)",
+        "decompile.c (lines 750-816)",
+        "decompile.c (lines 3424-3466)"
+      ]
+    }
+  ],
+  "skipped": []
+}
