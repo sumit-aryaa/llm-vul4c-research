@@ -1,5 +1,5 @@
 {
-  "_comment": "DeepSeek V4 Pro through OpenRouter, one answer per prompt at temperature 0, same prompts as the other models. Set OPENROUTER_API_KEY in the shell, never in this file. The model snapshot and the provider are fixed, and thinking is off, so runs are comparable. Generate with --stage generate, then evaluate and report on the Docker machine.",
+  "_comment": "DeepSeek V4 Pro through OpenRouter, one answer per prompt at temperature 0, same prompts as the other models. Set OPENROUTER_API_KEY in the shell, never in this file. The model snapshot and the provider are fixed, and thinking is off, so runs are comparable. Generate with --stage generate, then evaluate and report on the Docker machine. Uses the repaired exploit recipes (scripts/repair_exploit_recipes.py), so it covers more usable cases than the older runs: compare models only on the cases they share.",
   "experiment_name": "deepseek_v4_pro",
   "output_dir": "results",
   "benchmark_root": null,
@@ -45,10 +45,12 @@
     "evaluate_uncalibrated": false,
     "image": "vul4c/vul4c:4.0",
     "setup_commands": [
-      "python3 /opt/patch_pilot_metadata.py"
+      "python3 /opt/patch_pilot_metadata.py",
+      "python3 /opt/repair_exploit_recipes.py"
     ],
     "mounts": [
-      "${REPO_ROOT}/scripts/patch_pilot_metadata.py:/opt/patch_pilot_metadata.py:ro"
+      "${REPO_ROOT}/scripts/patch_pilot_metadata.py:/opt/patch_pilot_metadata.py:ro",
+      "${REPO_ROOT}/scripts/repair_exploit_recipes.py:/opt/repair_exploit_recipes.py:ro"
     ],
     "disable_network_after_checkout": true,
     "cpus": "2",
@@ -59,7 +61,21 @@
       "compile": 1800,
       "reproduce": 300,
       "test": 3600
-    }
+    },
+    "crash_patterns": [
+      "ERROR: AddressSanitizer",
+      "ERROR: LeakSanitizer",
+      "UndefinedBehaviorSanitizer",
+      "runtime error:",
+      "ERROR: MemorySanitizer",
+      "Segmentation fault",
+      "SEGV on unknown address",
+      "stack smashing detected",
+      "Assertion .* failed",
+      "\\(core dumped\\)",
+      "AddressSanitizer CHECK failed",
+      "AddressSanitizer failed to allocate"
+    ]
   },
   "models": [
     {
