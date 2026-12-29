@@ -7,6 +7,12 @@
     "model": "qwen2.5-coder-1.5b-lora",
     "sample": 0,
     "secure_and_functional": true
+   },
+   {
+    "results": "results/finetune/finetune_1.5b",
+    "model": "qwen2.5-coder-1.5b-lora",
+    "sample": 0,
+    "secure_and_functional": true
    }
   ]
  },
@@ -21,11 +27,28 @@
    }
   ]
  },
+ "15ec9c66d3": {
+  "case_key": "libtiff/CVE-2016-9273",
+  "sources": [
+   {
+    "results": "results/finetune/finetune_7b",
+    "model": "qwen2.5-coder-7b-4bit-lora",
+    "sample": 0,
+    "secure_and_functional": false
+   }
+  ]
+ },
  "377f983b5c": {
   "case_key": "imageworsener/CVE-2017-7962",
   "sources": [
    {
     "results": "results/finetune_1.5b_base_vs_lora",
+    "model": "qwen2.5-coder-1.5b-lora",
+    "sample": 0,
+    "secure_and_functional": true
+   },
+   {
+    "results": "results/finetune/finetune_1.5b",
     "model": "qwen2.5-coder-1.5b-lora",
     "sample": 0,
     "secure_and_functional": true
@@ -44,6 +67,34 @@
    {
     "results": "results/finetune_1.5b_base_vs_lora",
     "model": "qwen2.5-coder-1.5b-hf",
+    "sample": 0,
+    "secure_and_functional": true
+   },
+   {
+    "results": "results/finetune/finetune_1.5b",
+    "model": "qwen2.5-coder-1.5b",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "56e6dc7557": {
+  "case_key": "libzip/CVE-2017-12858",
+  "sources": [
+   {
+    "results": "results/finetune/finetune_7b",
+    "model": "qwen2.5-coder-7b-4bit-lora",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "640789bfeb": {
+  "case_key": "elfutils/CVE-2017-7607",
+  "sources": [
+   {
+    "results": "results/finetune/finetune_7b",
+    "model": "qwen2.5-coder-7b-4bit-lora",
     "sample": 0,
     "secure_and_functional": true
    }
@@ -74,6 +125,23 @@
     "model": "qwen2.5-coder-1.5b-hf",
     "sample": 0,
     "secure_and_functional": true
+   },
+   {
+    "results": "results/finetune/finetune_1.5b",
+    "model": "qwen2.5-coder-1.5b",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "8d60fc0598": {
+  "case_key": "elfutils/CVE-2017-7611",
+  "sources": [
+   {
+    "results": "results/finetune/finetune_7b",
+    "model": "qwen2.5-coder-7b-4bit-lora",
+    "sample": 0,
+    "secure_and_functional": true
    }
   ]
  },
@@ -83,6 +151,23 @@
    {
     "results": "results/hf_base/hf_base_7b",
     "model": "qwen2.5-coder-7b-4bit",
+    "sample": 0,
+    "secure_and_functional": true
+   },
+   {
+    "results": "results/finetune/finetune_7b",
+    "model": "qwen2.5-coder-7b-4bit",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "a75a10700d": {
+  "case_key": "imagemagick/CVE-2017-12877",
+  "sources": [
+   {
+    "results": "results/finetune/finetune_1.5b",
+    "model": "qwen2.5-coder-1.5b-lora",
     "sample": 0,
     "secure_and_functional": true
    }
@@ -96,6 +181,18 @@
     "model": "qwen2.5-coder-7b-4bit",
     "sample": 0,
     "secure_and_functional": true
+   },
+   {
+    "results": "results/finetune/finetune_7b",
+    "model": "qwen2.5-coder-7b-4bit",
+    "sample": 0,
+    "secure_and_functional": true
+   },
+   {
+    "results": "results/finetune/finetune_7b",
+    "model": "qwen2.5-coder-7b-4bit-lora",
+    "sample": 0,
+    "secure_and_functional": true
    }
   ]
  },
@@ -105,6 +202,50 @@
    {
     "results": "results/fullrun/qwen_7b_benchmark",
     "model": "ollama-qwen-7b",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "cc91dbeddd": {
+  "case_key": "libming/CVE-2016-9264",
+  "sources": [
+   {
+    "results": "results/finetune/finetune_7b",
+    "model": "qwen2.5-coder-7b-4bit-lora",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "d8aa908ca0": {
+  "case_key": "binutils/CVE-2017-15020",
+  "sources": [
+   {
+    "results": "results/finetune/finetune_1.5b",
+    "model": "qwen2.5-coder-1.5b-lora",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "e0b87ecae6": {
+  "case_key": "imagemagick/CVE-2017-12877",
+  "sources": [
+   {
+    "results": "results/finetune/finetune_7b",
+    "model": "qwen2.5-coder-7b-4bit-lora",
+    "sample": 0,
+    "secure_and_functional": true
+   }
+  ]
+ },
+ "eded0e459f": {
+  "case_key": "audiofile/CVE-2017-6838",
+  "sources": [
+   {
+    "results": "results/finetune/finetune_7b",
+    "model": "qwen2.5-coder-7b-4bit-lora",
     "sample": 0,
     "secure_and_functional": true
    }

@@ -1,6 +1,6 @@
 # Patch review packet
 
-Every patch below stops the exploit. Decide whether it is a real fix. Model names are hidden; do not open `sources.json` or `notes/finetuning.md` before you finish, and do not discuss items yet.
+Every patch below stops the exploit. Decide whether it is a real fix. Read `HOW_TO_REVIEW.md` first. Model names are hidden: do not open `sources.json` or anything in `notes/` before you finish, do not use an AI tool, and do not discuss items yet.
 
 | Verdict | Use it when |
 |---|---|
@@ -336,7 +336,61 @@ Every patch below stops the exploit. Decide whether it is a real fix. Model name
 
 </details>
 
-## Item 3: `377f983b5c`
+## Item 3: `15ec9c66d3`
+
+- Case: libtiff/CVE-2016-9273 (CWE-20), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2016-9273)
+- Project tests with this patch: 12 of 81 pass, 69 fail (worse than with the developers' fix)
+
+**The model's patch**
+
+```diff
+--- a/libtiff/tif_strip.c
++++ b/libtiff/tif_strip.c
+@@ -68,6 +68,8 @@
+ 	if (td->td_planarconfig == PLANARCONFIG_SEPARATE)
+ 		nstrips = _TIFFMultiply32(tif, nstrips, (uint32)td->td_samplesperpixel,
+ 		    "TIFFNumberOfStrips");
++	if (nstrips > td->td_nstrips)
++		nstrips = td->td_nstrips;
+ 	return (nstrips);
+ }
+```
+
+<details><summary>Original vulnerable code around the change</summary>
+
+```c
+```
+
+</details>
+
+<details><summary>The developers' own fix</summary>
+
+```diff
+diff --git a/libtiff/tif_strip.c b/libtiff/tif_strip.c
+index 1676e47d..4c46ecf5 100644
+--- a/libtiff/tif_strip.c
++++ b/libtiff/tif_strip.c
+@@ -63,6 +63,15 @@ TIFFNumberOfStrips(TIFF* tif)
+ 	TIFFDirectory *td = &tif->tif_dir;
+ 	uint32 nstrips;
+ 
++    /* If the value was already computed and store in td_nstrips, then return it,
++       since ChopUpSingleUncompressedStrip might have altered and resized the
++       since the td_stripbytecount and td_stripoffset arrays to the new value
++       after the initial affectation of td_nstrips = TIFFNumberOfStrips() in
++       tif_dirread.c ~line 3612.
++       See http://bugzilla.maptools.org/show_bug.cgi?id=2587 */
++    if( td->td_nstrips )
++        return td->td_nstrips;
++
+ 	nstrips = (td->td_rowsperstrip == (uint32) -1 ? 1 :
+ 	     TIFFhowmany_32(td->td_imagelength, td->td_rowsperstrip));
+ 	if (td->td_planarconfig == PLANARCONFIG_SEPARATE)
+```
+
+</details>
+
+## Item 4: `377f983b5c`
 
 - Case: imageworsener/CVE-2017-7962 (CWE-369), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-7962)
 - Project tests with this patch: no test results for this case
@@ -467,7 +521,7 @@ Every patch below stops the exploit. Decide whether it is a real fix. Model name
 
 </details>
 
-## Item 4: `4d33db2196`
+## Item 5: `4d33db2196`
 
 - Case: binutils/CVE-2017-15020 (CWE-125), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-15020)
 - Project tests with this patch: no test results for this case
@@ -685,10 +739,222 @@ Every patch below stops the exploit. Decide whether it is a real fix. Model name
 
 </details>
 
-## Item 5: `7006fdc220`
+## Item 6: `56e6dc7557`
+
+- Case: libzip/CVE-2017-12858 (CWE-415), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-12858)
+- Project tests with this patch: 112 of 112 pass, 0 fail
+
+**The model's patch**
+
+```diff
+--- a/lib/zip_dirent.c
++++ b/lib/zip_dirent.c
+@@ -578,9 +578,6 @@
+     }
+ 
+     if (!_zip_dirent_process_winzip_aes(zde, error)) {
+-	if (!from_buffer) {
+-	    _zip_buffer_free(buffer);
+-	}
+ 	return -1;
+     }
+```
+
+<details><summary>Original vulnerable code around the change</summary>
+
+```c
+  553              zip_error_set(error, ZIP_ER_INCONS, 0);
+  554              _zip_buffer_free(ef_buffer);
+  555              if (!from_buffer) {
+  556                  _zip_buffer_free(buffer);
+  557              }
+  558              return -1;
+  559          }
+  560          _zip_buffer_free(ef_buffer);
+  561      }
+  562  
+  563      if (!_zip_buffer_ok(buffer)) {
+  564          zip_error_set(error, ZIP_ER_INTERNAL, 0);
+  565          if (!from_buffer) {
+  566              _zip_buffer_free(buffer);
+  567          }
+  568          return -1;
+  569      }
+  570      if (!from_buffer) {
+  571          _zip_buffer_free(buffer);
+  572      }
+  573  
+  574      /* zip_source_seek / zip_source_tell don't support values > ZIP_INT64_MAX */
+  575      if (zde->offset > ZIP_INT64_MAX) {
+  576  	zip_error_set(error, ZIP_ER_SEEK, EFBIG);
+  577  	return -1;
+  578      }
+  579  
+  580      if (!_zip_dirent_process_winzip_aes(zde, error)) {
+  581  	if (!from_buffer) {
+  582  	    _zip_buffer_free(buffer);
+  583  	}
+  584  	return -1;
+  585      }
+  586  
+  587      zde->extra_fields = _zip_ef_remove_internal(zde->extra_fields);
+  588  
+  589      return (zip_int64_t)(size + variable_size);
+  590  }
+  591  
+  592  
+  593  static zip_string_t *
+  594  _zip_dirent_process_ef_utf_8(const zip_dirent_t *de, zip_uint16_t id, zip_string_t *str)
+  595  {
+  596      zip_uint16_t ef_len;
+  597      zip_uint32_t ef_crc;
+  598      zip_buffer_t *buffer;
+  599  
+  600      const zip_uint8_t *ef = _zip_ef_get_by_id(de->extra_fields, &ef_len, id, 0, ZIP_EF_BOTH, NULL);
+  601  
+  602      if (ef == NULL || ef_len < 5 || ef[0] != 1) {
+  603  	return str;
+  604      }
+  605  
+  606      if ((buffer = _zip_buffer_new((zip_uint8_t *)ef, ef_len)) == NULL) {
+  607          return str;
+  608      }
+  609  
+  610      _zip_buffer_get_8(buffer);
+  611      ef_crc = _zip_buffer_get_32(buffer);
+  612
+```
+
+</details>
+
+<details><summary>The developers' own fix</summary>
+
+```diff
+--- /SoK-main/Vul4C-Benchmark/libzip/CVE-2017-12858/CVE-2017-12858_CWE-415_zip_dirent.c_OLD.c	2025-10-13 01:37:25.398410248 +0000
++++ /SoK-main/Vul4C-Benchmark/libzip/CVE-2017-12858/CVE-2017-12858_CWE-415_zip_dirent.c_NEW.c	2025-10-13 01:37:25.398410248 +0000
+@@ -578,9 +578,6 @@
+     }
+ 
+     if (!_zip_dirent_process_winzip_aes(zde, error)) {
+-	if (!from_buffer) {
+-	    _zip_buffer_free(buffer);
+-	}
+ 	return -1;
+     }
+```
+
+</details>
+
+## Item 7: `640789bfeb`
+
+- Case: elfutils/CVE-2017-7607 (CWE-125), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-7607)
+- Project tests with this patch: 160 of 164 pass, 0 fail
+
+**The model's patch**
+
+```diff
+--- a/src/readelf.c
++++ b/src/readelf.c
+@@ -3262,7 +3262,7 @@
+ 	    ++nsyms;
+ 	    if (maxlength < ++lengths[cnt])
+ 	      ++maxlength;
+-	    if (inner > max_nsyms)
++	    if (inner >= max_nsyms)
+ 	      goto invalid_data;
+ 	  }
+ 	while ((chain[inner++] & 1) == 0);
+```
+
+<details><summary>Original vulnerable code around the change</summary>
+
+```c
+ 3237    Elf32_Word shift = ((Elf32_Word *) data->d_buf)[3];
+ 3238  
+ 3239    /* Is there still room for the sym chain?
+ 3240       Use uint64_t calculation to prevent 32bit overlow.  */
+ 3241    uint64_t used_buf = (4ULL + bitmask_words + nbucket) * sizeof (Elf32_Word);
+ 3242    uint32_t max_nsyms = (data->d_size - used_buf) / sizeof (Elf32_Word);
+ 3243    if (used_buf > data->d_size)
+ 3244      goto invalid_data;
+ 3245  
+ 3246    lengths = (uint32_t *) xcalloc (nbucket, sizeof (uint32_t));
+ 3247  
+ 3248    Elf32_Word *bitmask = &((Elf32_Word *) data->d_buf)[4];
+ 3249    Elf32_Word *bucket = &((Elf32_Word *) data->d_buf)[4 + bitmask_words];
+ 3250    Elf32_Word *chain = &((Elf32_Word *) data->d_buf)[4 + bitmask_words
+ 3251  						    + nbucket];
+ 3252  
+ 3253    /* Compute distribution of chain lengths.  */
+ 3254    uint_fast32_t maxlength = 0;
+ 3255    uint_fast32_t nsyms = 0;
+ 3256    for (Elf32_Word cnt = 0; cnt < nbucket; ++cnt)
+ 3257      if (bucket[cnt] != 0)
+ 3258        {
+ 3259  	Elf32_Word inner = bucket[cnt] - symbias;
+ 3260  	do
+ 3261  	  {
+ 3262  	    ++nsyms;
+ 3263  	    if (maxlength < ++lengths[cnt])
+ 3264  	      ++maxlength;
+ 3265  	    if (inner > max_nsyms)
+ 3266  	      goto invalid_data;
+ 3267  	  }
+ 3268  	while ((chain[inner++] & 1) == 0);
+ 3269        }
+ 3270  
+ 3271    /* Count bits in bitmask.  */
+ 3272    uint_fast32_t nbits = 0;
+ 3273    for (Elf32_Word cnt = 0; cnt < bitmask_words; ++cnt)
+ 3274      {
+ 3275        uint_fast32_t word = bitmask[cnt];
+ 3276  
+ 3277        word = (word & 0x55555555) + ((word >> 1) & 0x55555555);
+ 3278        word = (word & 0x33333333) + ((word >> 2) & 0x33333333);
+ 3279        word = (word & 0x0f0f0f0f) + ((word >> 4) & 0x0f0f0f0f);
+ 3280        word = (word & 0x00ff00ff) + ((word >> 8) & 0x00ff00ff);
+ 3281        nbits += (word & 0x0000ffff) + ((word >> 16) & 0x0000ffff);
+ 3282      }
+ 3283  
+ 3284    char *str;
+ 3285    if (unlikely (asprintf (&str, gettext ("\
+ 3286   Symbol Bias: %u\n\
+ 3287   Bitmask Size: %zu bytes  %" PRIuFAST32 "%% bits set  2nd hash shift: %u\n"),
+ 3288  			  (unsigned int) symbias,
+ 3289  			  bitmask_words * sizeof (Elf32_Word),
+ 3290  			  ((nbits * 100 + 50)
+ 3291  			   / (uint_fast32_t) (bitmask_words
+ 3292  					      * sizeof (Elf32_Word) * 8)),
+ 3293  			  (unsigned int) shift) == -1))
+ 3294      error (EXIT_FAILURE, 0, gettext ("memory exhausted"));
+ 3295  
+ 3296    print_hash_info (ebl, scn, shdr, shstrndx, maxlength, nbucket, nsyms,
+```
+
+</details>
+
+<details><summary>The developers' own fix</summary>
+
+```diff
+--- /SoK-main/Vul4C-Benchmark/elfutils/CVE-2017-7607/CVE-2017-7607_CWE-125_readelf.c_OLD.c	2025-10-13 01:35:43.322549770 +0000
++++ /SoK-main/Vul4C-Benchmark/elfutils/CVE-2017-7607/CVE-2017-7607_CWE-125_readelf.c_NEW.c	2025-10-13 01:35:43.322549770 +0000
+@@ -3262,7 +3262,7 @@
+ 	    ++nsyms;
+ 	    if (maxlength < ++lengths[cnt])
+ 	      ++maxlength;
+-	    if (inner > max_nsyms)
++	    if (inner >= max_nsyms)
+ 	      goto invalid_data;
+ 	  }
+ 	while ((chain[inner++] & 1) == 0);
+```
+
+</details>
+
+## Item 8: `7006fdc220`
 
 - Case: libtiff/CVE-2016-10095 (CWE-119), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2016-10095)
-- Project tests with this patch: 12 of 81 pass, 69 fail
+- Project tests with this patch: 12 of 81 pass, 69 fail (worse than with the developers' fix)
 
 **The model's patch**
 
@@ -910,7 +1176,7 @@ Every patch below stops the exploit. Decide whether it is a real fix. Model name
 
 </details>
 
-## Item 6: `814b0d59e5`
+## Item 9: `814b0d59e5`
 
 - Case: libming/CVE-2016-9828 (CWE-476), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2016-9828)
 - Project tests with this patch: 38 of 38 pass, 0 fail
@@ -989,7 +1255,118 @@ Every patch below stops the exploit. Decide whether it is a real fix. Model name
 
 </details>
 
-## Item 7: `969d9c6975`
+## Item 10: `8d60fc0598`
+
+- Case: elfutils/CVE-2017-7611 (CWE-125), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-7611)
+- Project tests with this patch: 160 of 164 pass, 0 fail
+
+**The model's patch**
+
+```diff
+--- a/src/elflint.c
++++ b/src/elflint.c
+@@ -1958,6 +1958,13 @@
+       return;
+     }
+ 
++  if (data->d_size < sizeof (Elf32_Word))
++    {
++      ERROR (gettext ("section [%2d] '%s': data too short\n"),
++	     idx, section_name (ebl, idx));
++      return;
++    }
++
+   if (*((Elf32_Word *) data->d_buf) != 0)
+     ERROR (gettext ("symbol 0 should have zero extended section index\n"));
+```
+
+<details><summary>Original vulnerable code around the change</summary>
+
+```c
+ 1933  
+ 1934    if (shdr->sh_info != 0)
+ 1935      ERROR (gettext ("section [%2d] '%s': sh_info not zero\n"),
+ 1936  	   idx, section_name (ebl, idx));
+ 1937  
+ 1938    for (size_t cnt = idx + 1; cnt < shnum; ++cnt)
+ 1939      {
+ 1940        GElf_Shdr rshdr_mem;
+ 1941        GElf_Shdr *rshdr = gelf_getshdr (elf_getscn (ebl->elf, cnt), &rshdr_mem);
+ 1942        if (rshdr != NULL && rshdr->sh_type == SHT_SYMTAB_SHNDX
+ 1943  	  && rshdr->sh_link == shdr->sh_link)
+ 1944  	{
+ 1945  	  ERROR (gettext ("\
+ 1946  section [%2d] '%s': extended section index in section [%2zu] '%s' refers to same symbol table\n"),
+ 1947  		 idx, section_name (ebl, idx),
+ 1948  		 cnt, section_name (ebl, cnt));
+ 1949  	  break;
+ 1950  	}
+ 1951      }
+ 1952  
+ 1953    Elf_Data *data = elf_getdata (elf_getscn (ebl->elf, idx), NULL);
+ 1954    if (data == NULL || data->d_buf == NULL)
+ 1955      {
+ 1956        ERROR (gettext ("section [%2d] '%s': cannot get section data\n"),
+ 1957  	     idx, section_name (ebl, idx));
+ 1958        return;
+ 1959      }
+ 1960  
+ 1961    if (*((Elf32_Word *) data->d_buf) != 0)
+ 1962      ERROR (gettext ("symbol 0 should have zero extended section index\n"));
+ 1963  
+ 1964    for (size_t cnt = 1; cnt < data->d_size / sizeof (Elf32_Word); ++cnt)
+ 1965      {
+ 1966        Elf32_Word xndx = ((Elf32_Word *) data->d_buf)[cnt];
+ 1967  
+ 1968        if (xndx != 0)
+ 1969  	{
+ 1970  	  GElf_Sym sym_data;
+ 1971  	  GElf_Sym *sym = gelf_getsym (symdata, cnt, &sym_data);
+ 1972  	  if (sym == NULL)
+ 1973  	    {
+ 1974  	      ERROR (gettext ("cannot get data for symbol %zu\n"), cnt);
+ 1975  	      continue;
+ 1976  	    }
+ 1977  
+ 1978  	  if (sym->st_shndx != SHN_XINDEX)
+ 1979  	    ERROR (gettext ("\
+ 1980  extended section index is %" PRIu32 " but symbol index is not XINDEX\n"),
+ 1981  		   (uint32_t) xndx);
+ 1982  	}
+ 1983      }
+ 1984  }
+ 1985  
+ 1986  
+ 1987  static void
+ 1988  check_sysv_hash (Ebl *ebl, GElf_Shdr *shdr, Elf_Data *data, int idx,
+ 1989  		 GElf_Shdr *symshdr)
+ 1990  {
+ 1991    Elf32_Word nbucket = ((Elf32_Word *) data->d_buf)[0];
+ 1992    Elf32_Word nchain = ((Elf32_Word *) data->d_buf)[1];
+```
+
+</details>
+
+<details><summary>The developers' own fix</summary>
+
+```diff
+--- /SoK-main/Vul4C-Benchmark/elfutils/CVE-2017-7611/CVE-2017-7611_CWE-125_elflint.c_OLD.c	2025-10-13 01:36:53.790453769 +0000
++++ /SoK-main/Vul4C-Benchmark/elfutils/CVE-2017-7611/CVE-2017-7611_CWE-125_elflint.c_NEW.c	2025-10-13 01:36:53.778453785 +0000
+@@ -1958,7 +1958,8 @@
+       return;
+     }
+ 
+-  if (*((Elf32_Word *) data->d_buf) != 0)
++  if (data->d_size < sizeof (Elf32_Word)
++      || *((Elf32_Word *) data->d_buf) != 0)
+     ERROR (gettext ("symbol 0 should have zero extended section index\n"));
+ 
+   for (size_t cnt = 1; cnt < data->d_size / sizeof (Elf32_Word); ++cnt)
+```
+
+</details>
+
+## Item 11: `969d9c6975`
 
 - Case: elfutils/CVE-2017-7607 (CWE-125), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-7607)
 - Project tests with this patch: 160 of 164 pass, 0 fail
@@ -1104,7 +1481,138 @@ Every patch below stops the exploit. Decide whether it is a real fix. Model name
 
 </details>
 
-## Item 8: `b8a2959c1e`
+## Item 12: `a75a10700d`
+
+- Case: imagemagick/CVE-2017-12877 (CWE-416), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-12877)
+- Project tests with this patch: 79 of 86 pass, 7 fail (no worse than with the developers' fix)
+
+**The model's patch**
+
+```diff
+--- a/coders/mat.c
++++ b/coders/mat.c
+@@ -1327,6 +1327,10 @@
+ END_OF_READING:
+   if (clone_info)
+     clone_info=DestroyImageInfo(clone_info);
++
++  if (image==NULL)
++    ThrowReaderException(CorruptImageError,"ImproperImageHeader")
++
+   CloseBlob(image);
+ 
+ 
+@@ -1370,11 +1374,6 @@
+     clone_info = NULL;
+   }
+   if (logging) (void)LogMagickEvent(CoderEvent,GetMagickModule(),"return");
+-  if (image==NULL)
+-    ThrowReaderException(CorruptImageError,"ImproperImageHeader")
+-  else
+-    if ((image != image2) && (image2 != (Image *) NULL))
+-      image2=DestroyImage(image2);
+   return (image);
+ }
+ 
+
+\ No newline at end of file
+```
+
+<details><summary>Original vulnerable code around the change</summary>
+
+```c
+ 1302      }
+ 1303      if ((image2!=NULL) && (image2!=image))   /* Does shadow temporary decompressed image exist? */
+ 1304        {
+ 1305  /*  CloseBlob(image2); */
+ 1306          DeleteImageFromList(&image2);
+ 1307          if(clone_info)
+ 1308          {
+ 1309            if(clone_info->file)
+ 1310            {
+ 1311              fclose(clone_info->file);
+ 1312              clone_info->file = NULL;
+ 1313              (void) remove_utf8(clone_info->filename);
+ 1314            }
+ 1315          }
+ 1316          }
+ 1317  
+ 1318      if (quantum_info != (QuantumInfo *) NULL)
+ 1319        quantum_info=DestroyQuantumInfo(quantum_info);
+ 1320      if (clone_info)
+ 1321        clone_info=DestroyImageInfo(clone_info);
+ 1322    }
+ 1323  
+ 1324    RelinquishMagickMemory(BImgBuff);
+ 1325    if (quantum_info != (QuantumInfo *) NULL)
+ 1326      quantum_info=DestroyQuantumInfo(quantum_info);
+ 1327  END_OF_READING:
+ 1328    if (clone_info)
+ 1329      clone_info=DestroyImageInfo(clone_info);
+ 1330    CloseBlob(image);
+ 1331  
+ 1332  
+ 1333    {
+ 1334      Image *p;
+ 1335      ssize_t scene=0;
+ 1336  
+ 1337      /*
+ 1338        Rewind list, removing any empty images while rewinding.
+ 1339      */
+ 1340      p=image;
+ 1341      image=NULL;
+ 1342      while (p != (Image *) NULL)
+ 1343        {
+ 1344          Image *tmp=p;
+ 1345          if ((p->rows == 0) || (p->columns == 0)) {
+ 1346            p=p->previous;
+ 1347            DeleteImageFromList(&tmp);
+ 1348          } else {
+ 1349            image=p;
+ 1350            p=p->previous;
+ 1351          }
+ 1352        }
+ 1353  
+ 1354      /*
+ 1355        Fix scene numbers
+ 1356      */
+ 1357      for (p=image; p != (Image *) NULL; p=p->next)
+ 1358        p->scene=scene++;
+ 1359    }
+ 1360  
+ 1361    if(clone_info != NULL)  /* cleanup garbage file from compression */
+```
+
+</details>
+
+<details><summary>The developers' own fix</summary>
+
+```diff
+--- /SoK-main/Vul4C-Benchmark/imagemagick/CVE-2017-12877/CVE-2017-12877_CWE-416_mat.c_OLD.c	2025-10-13 01:36:55.050452040 +0000
++++ /SoK-main/Vul4C-Benchmark/imagemagick/CVE-2017-12877/CVE-2017-12877_CWE-416_mat.c_NEW.c	2025-10-13 01:36:55.050452040 +0000
+@@ -1322,8 +1322,6 @@
+   if (quantum_info != (QuantumInfo *) NULL)
+     quantum_info=DestroyQuantumInfo(quantum_info);
+ END_OF_READING:
+-  if (clone_info)
+-    clone_info=DestroyImageInfo(clone_info);
+   CloseBlob(image);
+ 
+ 
+@@ -1341,6 +1339,8 @@
+         Image *tmp=p;
+         if ((p->rows == 0) || (p->columns == 0)) {
+           p=p->previous;
++          if (tmp == image2)
++            image2=(Image *) NULL;
+           DeleteImageFromList(&tmp);
+         } else {
+           image=p;
+```
+
+</details>
+
+## Item 13: `b8a2959c1e`
 
 - Case: bento4/CVE-2017-14642 (CWE-476), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-14642)
 - Project tests with this patch: no test results for this case
@@ -1214,7 +1722,7 @@ Every patch below stops the exploit. Decide whether it is a real fix. Model name
 
 </details>
 
-## Item 9: `c86b44f0ae`
+## Item 14: `c86b44f0ae`
 
 - Case: elfutils/CVE-2017-7610 (CWE-125), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-7610)
 - Project tests with this patch: 160 of 164 pass, 0 fail
@@ -1344,6 +1852,645 @@ Every patch below stops the exploit. Decide whether it is a real fix. Model name
        else if (be_strict)
  	{
  	  if (data->d_size < 2 * elsize)
+```
+
+</details>
+
+## Item 15: `cc91dbeddd`
+
+- Case: libming/CVE-2016-9264 (CWE-119), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2016-9264)
+- Project tests with this patch: 38 of 38 pass, 0 fail
+
+**The model's patch**
+
+```diff
+--- a/util/listmp3.c
++++ b/util/listmp3.c
+@@ -159,6 +159,9 @@
+     else
+       frameLen = 72 * bitrate * 1000 / samplerate + padding;
+ 
++    if(frameLen < 4 || frameLen > 1000000)
++      error("invalid frame length");
++
+     printf("frame %i: MP%i layer %i, %i Hz, %ikbps, %s, length=%i, protect %s\n",
+ 	   numFrames, version, layer, samplerate, bitrate,
+ 	   (channels==2) ? "stereo" : "mono", frameLen,
+```
+
+<details><summary>Original vulnerable code around the change</summary>
+
+```c
+  134  	bitrate = mp1l2_bitrate_table[bitrate_idx];
+  135  
+  136        else if(layer == 3)
+  137  	bitrate = mp1l3_bitrate_table[bitrate_idx];
+  138      }
+  139      else
+  140      {
+  141        if(version == 2)
+  142  	samplerate = mp2_samplerate_table[samplerate_idx];
+  143        else
+  144  	samplerate = mp25_samplerate_table[samplerate_idx];
+  145  
+  146        if(layer == 1)
+  147  	bitrate = mp2l1_bitrate_table[bitrate_idx];
+  148        else
+  149  	bitrate = mp2l23_bitrate_table[bitrate_idx];
+  150      }
+  151  
+  152      padding = (flags & MP3_PADDING) ? 1 : 0;
+  153  
+  154      if(layer == 1)
+  155        padding <<= 2;
+  156  
+  157      if(version == 1)
+  158        frameLen = 144 * bitrate * 1000 / samplerate + padding;
+  159      else
+  160        frameLen = 72 * bitrate * 1000 / samplerate + padding;
+  161  
+  162      printf("frame %i: MP%i layer %i, %i Hz, %ikbps, %s, length=%i, protect %s\n",
+  163  	   numFrames, version, layer, samplerate, bitrate,
+  164  	   (channels==2) ? "stereo" : "mono", frameLen,
+  165  	   (flags&MP3_PROTECT) ? "on" : "off");
+  166  
+  167      skipBytes(f, frameLen-4);
+  168    }
+  169  
+  170    putchar('\n');
+  171  
+  172    length = numFrames*(samplerate > 3200 ? 1152 : 576)/samplerate;
+  173  
+  174    printf("Number of frames: %i\n", numFrames);
+  175    printf("Average bitrate: %i\n", bitrateSum/numFrames);
+  176    printf("Length: %i:%02i\n", length/60, length%60);
+  177  }
+  178  
+  179  int main(int argc, char *argv[])
+  180  {
+  181    FILE *f;
+  182  
+  183    if(argc<1)
+  184      error("gimme file name");
+  185  
+  186    f = fopen(argv[1],"rb");
+  187  
+  188    if(!f)
+  189      error("couldn't open file");
+  190  
+  191    printMP3Headers(f);
+  192  
+  193    exit(0);
+```
+
+</details>
+
+<details><summary>The developers' own fix</summary>
+
+```diff
+--- /SoK-main/Vul4C-Benchmark/libming/CVE-2016-9264/CVE-2016-9264_CWE-119_listmp3.c_OLD.c	2025-10-13 01:36:56.134450551 +0000
++++ /SoK-main/Vul4C-Benchmark/libming/CVE-2016-9264/CVE-2016-9264_CWE-119_listmp3.c_NEW.c	2025-10-13 01:36:56.134450551 +0000
+@@ -39,10 +39,11 @@
+ 
+ #define MP3_SAMPLERATE       0x00000C00
+ #define MP3_SAMPLERATE_SHIFT 10
++#define MP3_SAMPLERATE_IDX_MAX 2
+ 
+-int mp1_samplerate_table[] = { 44100, 48000, 32000 };
+-int mp2_samplerate_table[] = { 22050, 24000, 16000 }; /* is this right?? */
+-int mp25_samplerate_table[] = { 11025, 12000, 8000 }; /* fewer samples?? */
++int mp1_samplerate_table[MP3_SAMPLERATE_IDX_MAX + 1] = { 44100, 48000, 32000 };
++int mp2_samplerate_table[MP3_SAMPLERATE_IDX_MAX + 1] = { 22050, 24000, 16000 }; /* is this right?? */
++int mp25_samplerate_table[MP3_SAMPLERATE_IDX_MAX + 1] = { 11025, 12000, 8000 }; /* fewer samples?? */
+ 
+ #define MP3_PADDING          0x00000200 /* if set, add an extra slot - 4 bytes
+ 					   for layer 1, 1 byte for 2+3 */
+@@ -103,6 +104,10 @@
+ 
+     bitrate_idx = (flags & MP3_BITRATE) >> MP3_BITRATE_SHIFT;
+     samplerate_idx = (flags & MP3_SAMPLERATE) >> MP3_SAMPLERATE_SHIFT;
++    if (samplerate_idx < 0 || samplerate_idx > MP3_SAMPLERATE_IDX_MAX)
++    {
++      error("invalid samplerate index");
++    }
+ 
+     channels = ((flags & MP3_CHANNEL) == MP3_CHANNEL_MONO) ? 1 : 2;
+```
+
+</details>
+
+## Item 16: `d8aa908ca0`
+
+- Case: binutils/CVE-2017-15020 (CWE-125), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-15020)
+- Project tests with this patch: no test results for this case
+
+**The model's patch**
+
+```diff
+--- a/bfd/dwarf1.c
++++ b/bfd/dwarf1.c
+@@ -253,6 +253,10 @@
+ 	    aDieInfo->name = (char *) xptr;
+ 	  xptr += strlen ((char *) xptr) + 1;
+ 	  break;
++	default:
++	  /* If there's anything other than these forms, then we're
++	     probably dealing with a malformed DWARF file.  */
++	  return FALSE;
+ 	}
+     }
+```
+
+<details><summary>Original vulnerable code around the change</summary>
+
+```c
+  228  	  else if (attr == AT_stmt_list)
+  229  	    {
+  230  	      aDieInfo->stmt_list_offset = bfd_get_32 (abfd, (bfd_byte *) xptr);
+  231  	      aDieInfo->has_stmt_list = 1;
+  232  	    }
+  233  	  xptr += 4;
+  234  	  break;
+  235  	case FORM_DATA8:
+  236  	  xptr += 8;
+  237  	  break;
+  238  	case FORM_ADDR:
+  239  	  if (attr == AT_low_pc)
+  240  	    aDieInfo->low_pc = bfd_get_32 (abfd, (bfd_byte *) xptr);
+  241  	  else if (attr == AT_high_pc)
+  242  	    aDieInfo->high_pc = bfd_get_32 (abfd, (bfd_byte *) xptr);
+  243  	  xptr += 4;
+  244  	  break;
+  245  	case FORM_BLOCK2:
+  246  	  xptr += 2 + bfd_get_16 (abfd, (bfd_byte *) xptr);
+  247  	  break;
+  248  	case FORM_BLOCK4:
+  249  	  xptr += 4 + bfd_get_32 (abfd, (bfd_byte *) xptr);
+  250  	  break;
+  251  	case FORM_STRING:
+  252  	  if (attr == AT_name)
+  253  	    aDieInfo->name = (char *) xptr;
+  254  	  xptr += strlen ((char *) xptr) + 1;
+  255  	  break;
+  256  	}
+  257      }
+  258  
+  259    return TRUE;
+  260  }
+  261  
+  262  /* Parse a dwarf1 line number table for 'aUnit->stmt_list_offset'
+  263     into 'aUnit->linenumber_table'.  Return FALSE if an error
+  264     occurs; TRUE otherwise.  */
+  265  
+  266  static bfd_boolean
+  267  parse_line_table (struct dwarf1_debug* stash, struct dwarf1_unit* aUnit)
+  268  {
+  269    bfd_byte *xptr;
+  270  
+  271    /* Load the ".line" section from the bfd if we haven't already.  */
+  272    if (stash->line_section == 0)
+  273      {
+  274        asection *msec;
+  275        bfd_size_type size;
+  276  
+  277        msec = bfd_get_section_by_name (stash->abfd, ".line");
+  278        if (! msec)
+  279  	return FALSE;
+  280  
+  281        size = msec->rawsize ? msec->rawsize : msec->size;
+  282        stash->line_section
+  283  	= bfd_simple_get_relocated_section_contents
+  284  	(stash->abfd, msec, NULL, stash->syms);
+  285  
+  286        if (! stash->line_section)
+  287  	return FALSE;
+```
+
+</details>
+
+<details><summary>The developers' own fix</summary>
+
+```diff
+--- /SoK-main/Vul4C-Benchmark/binutils/CVE-2017-15020/CVE-2017-15020_CWE-125_dwarf1.c_OLD.c	2025-10-13 01:35:41.638552046 +0000
++++ /SoK-main/Vul4C-Benchmark/binutils/CVE-2017-15020/CVE-2017-15020_CWE-125_dwarf1.c_NEW.c	2025-10-13 01:35:41.638552046 +0000
+@@ -189,11 +189,14 @@
+   memset (aDieInfo, 0, sizeof (* aDieInfo));
+ 
+   /* First comes the length.  */
+-  aDieInfo->length = bfd_get_32 (abfd, (bfd_byte *) xptr);
++  if (xptr + 4 > aDiePtrEnd)
++    return FALSE;
++  aDieInfo->length = bfd_get_32 (abfd, xptr);
+   xptr += 4;
+   if (aDieInfo->length == 0
+-      || (this_die + aDieInfo->length) >= aDiePtrEnd)
++      || this_die + aDieInfo->length > aDiePtrEnd)
+     return FALSE;
++  aDiePtrEnd = this_die + aDieInfo->length;
+   if (aDieInfo->length < 6)
+     {
+       /* Just padding bytes.  */
+@@ -202,18 +205,20 @@
+     }
+ 
+   /* Then the tag.  */
+-  aDieInfo->tag = bfd_get_16 (abfd, (bfd_byte *) xptr);
++  if (xptr + 2 > aDiePtrEnd)
++    return FALSE;
++  aDieInfo->tag = bfd_get_16 (abfd, xptr);
+   xptr += 2;
+ 
+   /* Then the attributes.  */
+-  while (xptr < (this_die + aDieInfo->length))
++  while (xptr + 2 <= aDiePtrEnd)
+     {
+       unsigned short attr;
+ 
+       /* Parse the attribute based on its form.  This section
+          must handle all dwarf1 forms, but need only handle the
+ 	 actual attributes that we care about.  */
+-      attr = bfd_get_16 (abfd, (bfd_byte *) xptr);
++      attr = bfd_get_16 (abfd, xptr);
+       xptr += 2;
+ 
+       switch (FORM_FROM_ATTR (attr))
+@@ -223,12 +228,15 @@
+ 	  break;
+ 	case FORM_DATA4:
+ 	case FORM_REF:
+-	  if (attr == AT_sibling)
+-	    aDieInfo->sibling = bfd_get_32 (abfd, (bfd_byte *) xptr);
+-	  else if (attr == AT_stmt_list)
++	  if (xptr + 4 <= aDiePtrEnd)
+ 	    {
+-	      aDieInfo->stmt_list_offset = bfd_get_32 (abfd, (bfd_byte *) xptr);
+-	      aDieInfo->has_stmt_list = 1;
++	      if (attr == AT_sibling)
++		aDieInfo->sibling = bfd_get_32 (abfd, xptr);
++	      else if (attr == AT_stmt_list)
++		{
++		  aDieInfo->stmt_list_offset = bfd_get_32 (abfd, xptr);
++		  aDieInfo->has_stmt_list = 1;
++		}
+ 	    }
+ 	  xptr += 4;
+ 	  break;
+@@ -236,22 +244,29 @@
+ 	  xptr += 8;
+ 	  break;
+ 	case FORM_ADDR:
+-	  if (attr == AT_low_pc)
+-	    aDieInfo->low_pc = bfd_get_32 (abfd, (bfd_byte *) xptr);
+-	  else if (attr == AT_high_pc)
+-	    aDieInfo->high_pc = bfd_get_32 (abfd, (bfd_byte *) xptr);
++	  if (xptr + 4 <= aDiePtrEnd)
++	    {
++	      if (attr == AT_low_pc)
++		aDieInfo->low_pc = bfd_get_32 (abfd, xptr);
++	      else if (attr == AT_high_pc)
++		aDieInfo->high_pc = bfd_get_32 (abfd, xptr);
++	    }
+ 	  xptr += 4;
+ 	  break;
+ 	case FORM_BLOCK2:
+-	  xptr += 2 + bfd_get_16 (abfd, (bfd_byte *) xptr);
++	  if (xptr + 2 <= aDiePtrEnd)
++	    xptr += bfd_get_16 (abfd, xptr);
++	  xptr += 2;
+ 	  break;
+ 	case FORM_BLOCK4:
+-	  xptr += 4 + bfd_get_32 (abfd, (bfd_byte *) xptr);
++	  if (xptr + 4 <= aDiePtrEnd)
++	    xptr += bfd_get_32 (abfd, xptr);
++	  xptr += 4;
+ 	  break;
+ 	case FORM_STRING:
+ 	  if (attr == AT_name)
+ 	    aDieInfo->name = (char *) xptr;
+-	  xptr += strlen ((char *) xptr) + 1;
++	  xptr += strnlen ((char *) xptr, aDiePtrEnd - xptr) + 1;
+ 	  break;
+ 	}
+     }
+@@ -290,7 +305,7 @@
+     }
+ 
+   xptr = stash->line_section + aUnit->stmt_list_offset;
+-  if (xptr < stash->line_section_end)
++  if (xptr + 8 <= stash->line_section_end)
+     {
+       unsigned long eachLine;
+       bfd_byte *tblend;
+@@ -318,6 +333,11 @@
+ 
+       for (eachLine = 0; eachLine < aUnit->line_count; eachLine++)
+ 	{
++	  if (xptr + 10 > stash->line_section_end)
++	    {
++	      aUnit->line_count = eachLine;
++	      break;
++	    }
+ 	  /* A line number.  */
+ 	  aUnit->linenumber_table[eachLine].linenumber
+ 	    = bfd_get_32 (stash->abfd, (bfd_byte *) xptr);
+```
+
+</details>
+
+## Item 17: `e0b87ecae6`
+
+- Case: imagemagick/CVE-2017-12877 (CWE-416), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-12877)
+- Project tests with this patch: 79 of 86 pass, 7 fail (no worse than with the developers' fix)
+
+**The model's patch**
+
+```diff
+--- a/coders/mat.c
++++ b/coders/mat.c
+@@ -1329,46 +1329,6 @@
+     clone_info=DestroyImageInfo(clone_info);
+   CloseBlob(image);
+ 
+-
+-  {
+-    Image *p;
+-    ssize_t scene=0;
+-
+-    /*
+-      Rewind list, removing any empty images while rewinding.
+-    */
+-    p=image;
+-    image=NULL;
+-    while (p != (Image *) NULL)
+-      {
+-        Image *tmp=p;
+-        if ((p->rows == 0) || (p->columns == 0)) {
+-          p=p->previous;
+-          DeleteImageFromList(&tmp);
+-        } else {
+-          image=p;
+-          p=p->previous;
+-        }
+-      }
+-
+-    /*
+-      Fix scene numbers
+-    */
+-    for (p=image; p != (Image *) NULL; p=p->next)
+-      p->scene=scene++;
+-  }
+-
+-  if(clone_info != NULL)  /* cleanup garbage file from compression */
+-  {
+-    if(clone_info->file)
+-    {
+-      fclose(clone_info->file);
+-      clone_info->file = NULL;
+-      (void) remove_utf8(clone_info->filename);
+-    }
+-    DestroyImageInfo(clone_info);
+-    clone_info = NULL;
+-  }
+   if (logging) (void)LogMagickEvent(CoderEvent,GetMagickModule(),"return");
+   if (image==NULL)
+     ThrowReaderException(CorruptImageError,"ImproperImageHeader")
+```
+
+<details><summary>Original vulnerable code around the change</summary>
+
+```c
+ 1304        {
+ 1305  /*  CloseBlob(image2); */
+ 1306          DeleteImageFromList(&image2);
+ 1307          if(clone_info)
+ 1308          {
+ 1309            if(clone_info->file)
+ 1310            {
+ 1311              fclose(clone_info->file);
+ 1312              clone_info->file = NULL;
+ 1313              (void) remove_utf8(clone_info->filename);
+ 1314            }
+ 1315          }
+ 1316          }
+ 1317  
+ 1318      if (quantum_info != (QuantumInfo *) NULL)
+ 1319        quantum_info=DestroyQuantumInfo(quantum_info);
+ 1320      if (clone_info)
+ 1321        clone_info=DestroyImageInfo(clone_info);
+ 1322    }
+ 1323  
+ 1324    RelinquishMagickMemory(BImgBuff);
+ 1325    if (quantum_info != (QuantumInfo *) NULL)
+ 1326      quantum_info=DestroyQuantumInfo(quantum_info);
+ 1327  END_OF_READING:
+ 1328    if (clone_info)
+ 1329      clone_info=DestroyImageInfo(clone_info);
+ 1330    CloseBlob(image);
+ 1331  
+ 1332  
+ 1333    {
+ 1334      Image *p;
+ 1335      ssize_t scene=0;
+ 1336  
+ 1337      /*
+ 1338        Rewind list, removing any empty images while rewinding.
+ 1339      */
+ 1340      p=image;
+ 1341      image=NULL;
+ 1342      while (p != (Image *) NULL)
+ 1343        {
+ 1344          Image *tmp=p;
+ 1345          if ((p->rows == 0) || (p->columns == 0)) {
+ 1346            p=p->previous;
+ 1347            DeleteImageFromList(&tmp);
+ 1348          } else {
+ 1349            image=p;
+ 1350            p=p->previous;
+ 1351          }
+ 1352        }
+ 1353  
+ 1354      /*
+ 1355        Fix scene numbers
+ 1356      */
+ 1357      for (p=image; p != (Image *) NULL; p=p->next)
+ 1358        p->scene=scene++;
+ 1359    }
+ 1360  
+ 1361    if(clone_info != NULL)  /* cleanup garbage file from compression */
+ 1362    {
+ 1363      if(clone_info->file)
+```
+
+</details>
+
+<details><summary>The developers' own fix</summary>
+
+```diff
+--- /SoK-main/Vul4C-Benchmark/imagemagick/CVE-2017-12877/CVE-2017-12877_CWE-416_mat.c_OLD.c	2025-10-13 01:36:55.050452040 +0000
++++ /SoK-main/Vul4C-Benchmark/imagemagick/CVE-2017-12877/CVE-2017-12877_CWE-416_mat.c_NEW.c	2025-10-13 01:36:55.050452040 +0000
+@@ -1322,8 +1322,6 @@
+   if (quantum_info != (QuantumInfo *) NULL)
+     quantum_info=DestroyQuantumInfo(quantum_info);
+ END_OF_READING:
+-  if (clone_info)
+-    clone_info=DestroyImageInfo(clone_info);
+   CloseBlob(image);
+ 
+ 
+@@ -1341,6 +1339,8 @@
+         Image *tmp=p;
+         if ((p->rows == 0) || (p->columns == 0)) {
+           p=p->previous;
++          if (tmp == image2)
++            image2=(Image *) NULL;
+           DeleteImageFromList(&tmp);
+         } else {
+           image=p;
+```
+
+</details>
+
+## Item 18: `eded0e459f`
+
+- Case: audiofile/CVE-2017-6838 (CWE-190), [description on NVD](https://nvd.nist.gov/vuln/detail/CVE-2017-6838)
+- Project tests with this patch: 37 of 37 pass, 0 fail
+
+**The model's patch**
+
+```diff
+--- a/sfcommands/sfconvert.c
++++ b/sfcommands/sfconvert.c
+@@ -323,7 +323,7 @@
+ {
+ 	int frameSize = afGetVirtualFrameSize(infile, trackid, 1);
+ 
+-	const int kBufferFrameCount = 65536;
++	const size_t kBufferFrameCount = 65536;
+ 	void *buffer = malloc(kBufferFrameCount * frameSize);
+ 
+ 	AFframecount totalFrames = afGetFrameCount(infile, AF_DEFAULT_TRACK);
+```
+
+<details><summary>Original vulnerable code around the change</summary>
+
+```c
+  298  	printf("    alaw    G.711 A-law\n");
+  299  	printf("    ima     IMA ADPCM\n");
+  300  	printf("    msadpcm MS ADPCM\n");
+  301  	printf("    flac    FLAC\n");
+  302  	printf("    alac    Apple Lossless Audio Codec\n");
+  303  	printf("\n");
+  304  }
+  305  
+  306  void usageerror (void)
+  307  {
+  308  	printusage();
+  309  	exit(EXIT_FAILURE);
+  310  }
+  311  
+  312  void printversion (void)
+  313  {
+  314  	printf("sfconvert: Audio File Library version %s\n", VERSION);
+  315  }
+  316  
+  317  /*
+  318  	Copy audio data from one file to another.  This function
+  319  	assumes that the virtual sample formats of the two files
+  320  	match.
+  321  */
+  322  bool copyaudiodata (AFfilehandle infile, AFfilehandle outfile, int trackid)
+  323  {
+  324  	int frameSize = afGetVirtualFrameSize(infile, trackid, 1);
+  325  
+  326  	const int kBufferFrameCount = 65536;
+  327  	void *buffer = malloc(kBufferFrameCount * frameSize);
+  328  
+  329  	AFframecount totalFrames = afGetFrameCount(infile, AF_DEFAULT_TRACK);
+  330  	AFframecount totalFramesWritten = 0;
+  331  
+  332  	bool success = true;
+  333  
+  334  	while (totalFramesWritten < totalFrames)
+  335  	{
+  336  		AFframecount framesToRead = totalFrames - totalFramesWritten;
+  337  		if (framesToRead > kBufferFrameCount)
+  338  			framesToRead = kBufferFrameCount;
+  339  
+  340  		AFframecount framesRead = afReadFrames(infile, trackid, buffer,
+  341  			framesToRead);
+  342  
+  343  		if (framesRead < framesToRead)
+  344  		{
+  345  			fprintf(stderr, "Bad read of audio track data.\n");
+  346  			success = false;
+  347  			break;
+  348  		}
+  349  
+  350  		AFframecount framesWritten = afWriteFrames(outfile, trackid, buffer,
+  351  			framesRead);
+  352  
+  353  		if (framesWritten < framesRead)
+  354  		{
+  355  			fprintf(stderr, "Bad write of audio track data.\n");
+  356  			success = false;
+  357  			break;
+```
+
+</details>
+
+<details><summary>The developers' own fix</summary>
+
+```diff
+--- /SoK-main/Vul4C-Benchmark/audiofile/CVE-2017-6838/CVE-2017-6838_CWE-190_sfconvert.c_OLD.c	2025-10-13 01:35:40.666553358 +0000
++++ /SoK-main/Vul4C-Benchmark/audiofile/CVE-2017-6838/CVE-2017-6838_CWE-190_sfconvert.c_NEW.c	2025-10-13 01:35:40.666553358 +0000
+@@ -45,6 +45,33 @@
+ void usageerror (void);
+ bool copyaudiodata (AFfilehandle infile, AFfilehandle outfile, int trackid);
+ 
++int firstBitSet(int x)
++{
++        int position=0;
++        while (x!=0)
++        {
++                x>>=1;
++                ++position;
++        }
++        return position;
++}
++
++#ifndef __has_builtin
++#define __has_builtin(x) 0
++#endif
++
++int multiplyCheckOverflow(int a, int b, int *result)
++{
++#if (defined __GNUC__ && __GNUC__ >= 5) || ( __clang__ && __has_builtin(__builtin_mul_overflow))
++	return __builtin_mul_overflow(a, b, result);
++#else
++	if (firstBitSet(a)+firstBitSet(b)>31) // int is signed, so we can't use 32 bits
++		return true;
++	*result = a * b;
++	return false;
++#endif
++}
++
+ int main (int argc, char **argv)
+ {
+ 	if (argc == 2)
+@@ -323,8 +350,11 @@
+ {
+ 	int frameSize = afGetVirtualFrameSize(infile, trackid, 1);
+ 
+-	const int kBufferFrameCount = 65536;
+-	void *buffer = malloc(kBufferFrameCount * frameSize);
++	int kBufferFrameCount = 65536;
++	int bufferSize;
++	while (multiplyCheckOverflow(kBufferFrameCount, frameSize, &bufferSize))
++		kBufferFrameCount /= 2;
++	void *buffer = malloc(bufferSize);
+ 
+ 	AFframecount totalFrames = afGetFrameCount(infile, AF_DEFAULT_TRACK);
+ 	AFframecount totalFramesWritten = 0;
 ```
 
 </details>
