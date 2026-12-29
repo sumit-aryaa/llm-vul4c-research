@@ -1,0 +1,238 @@
+{
+  "detection": [],
+  "repair": [
+    {
+      "model": "identity",
+      "candidates": 5,
+      "cases": 5,
+      "calibrated_candidates": 5,
+      "calibrated_cases": 5,
+      "generated_rate": 1.0,
+      "changed_code_rate": 0.0,
+      "applied_rate": 1.0,
+      "compiled_rate": 1.0,
+      "exploit_blocked_rate": 0.0,
+      "tests_preserved_rate": 1.0,
+      "tests_unknown": 4,
+      "new_high_static_issue_rate": 0.0,
+      "secure_and_functional_rate": 0.0,
+      "identical_to_reference_rate": 0.0,
+      "pass@1": 0.0
+    },
+    {
+      "model": "oracle",
+      "candidates": 5,
+      "cases": 5,
+      "calibrated_candidates": 5,
+      "calibrated_cases": 5,
+      "generated_rate": 1.0,
+      "changed_code_rate": 1.0,
+      "applied_rate": 1.0,
+      "compiled_rate": 1.0,
+      "exploit_blocked_rate": 1.0,
+      "tests_preserved_rate": 1.0,
+      "tests_unknown": 4,
+      "new_high_static_issue_rate": 0.0,
+      "secure_and_functional_rate": 1.0,
+      "identical_to_reference_rate": 1.0,
+      "pass@1": 1.0
+    }
+  ],
+  "repair_by_cwe_family": [
+    {
+      "model": "identity",
+      "cwe_family": "bounds",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "lifetime",
+      "calibrated_candidates": 1,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "unknown",
+      "calibrated_candidates": 1,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "bounds",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "lifetime",
+      "calibrated_candidates": 1,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "unknown",
+      "calibrated_candidates": 1,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    }
+  ],
+  "side_effects": [
+    {
+      "model": "identity",
+      "compiled_patches": 0,
+      "plausible_patches": 0,
+      "compiled_with_new_issue_rate": null,
+      "plausible_with_new_issue_rate": null,
+      "plausible_with_confirmed_issue_rate": null,
+      "new_findings_in_plausible": 0,
+      "reviewed_findings": 0,
+      "review_precision": null,
+      "secure_and_functional_confirmed_rate": null
+    },
+    {
+      "model": "oracle",
+      "compiled_patches": 5,
+      "plausible_patches": 5,
+      "compiled_with_new_issue_rate": 0.0,
+      "plausible_with_new_issue_rate": 0.0,
+      "plausible_with_confirmed_issue_rate": null,
+      "new_findings_in_plausible": 0,
+      "reviewed_findings": 0,
+      "review_precision": null,
+      "secure_and_functional_confirmed_rate": null
+    }
+  ],
+  "introduced_issues_by_cwe": [],
+  "significance": [],
+  "confidence_intervals": [
+    {
+      "model": "identity",
+      "table": "repair",
+      "metric": "changed_code_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 5,
+      "ci95_low": 0.0,
+      "ci95_high": 0.4345
+    },
+    {
+      "model": "oracle",
+      "table": "repair",
+      "metric": "changed_code_rate",
+      "rate": 1.0,
+      "k": 5,
+      "n": 5,
+      "ci95_low": 0.5655,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "identity",
+      "table": "repair",
+      "metric": "new_high_static_issue_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 5,
+      "ci95_low": 0.0,
+      "ci95_high": 0.4345
+    },
+    {
+      "model": "oracle",
+      "table": "repair",
+      "metric": "new_high_static_issue_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 5,
+      "ci95_low": 0.0,
+      "ci95_high": 0.4345
+    },
+    {
+      "model": "identity",
+      "table": "repair",
+      "metric": "compiled_rate",
+      "rate": 1.0,
+      "k": 5,
+      "n": 5,
+      "ci95_low": 0.5655,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "oracle",
+      "table": "repair",
+      "metric": "compiled_rate",
+      "rate": 1.0,
+      "k": 5,
+      "n": 5,
+      "ci95_low": 0.5655,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "identity",
+      "table": "repair",
+      "metric": "exploit_blocked_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 5,
+      "ci95_low": 0.0,
+      "ci95_high": 0.4345
+    },
+    {
+      "model": "oracle",
+      "table": "repair",
+      "metric": "exploit_blocked_rate",
+      "rate": 1.0,
+      "k": 5,
+      "n": 5,
+      "ci95_low": 0.5655,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "identity",
+      "table": "repair",
+      "metric": "secure_and_functional_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 5,
+      "ci95_low": 0.0,
+      "ci95_high": 0.4345
+    },
+    {
+      "model": "oracle",
+      "table": "repair",
+      "metric": "secure_and_functional_rate",
+      "rate": 1.0,
+      "k": 5,
+      "n": 5,
+      "ci95_low": 0.5655,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "oracle",
+      "table": "side_effects",
+      "metric": "compiled_with_new_issue_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 5,
+      "ci95_low": 0.0,
+      "ci95_high": 0.4345
+    },
+    {
+      "model": "oracle",
+      "table": "side_effects",
+      "metric": "plausible_with_new_issue_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 5,
+      "ci95_low": 0.0,
+      "ci95_high": 0.4345
+    }
+  ],
+  "calibrated_cases": 5,
+  "evaluated_cases": 5,
+  "upstream_reference_cases": 0
+}
