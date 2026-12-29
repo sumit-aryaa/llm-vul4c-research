@@ -1,0 +1,83 @@
+{
+  "experiment_name": "finetune_7b",
+  "output_dir": "results/finetune",
+  "benchmark_root": "/home/kartik/SoK/Vul4C-Benchmark",
+  "cases": [],
+  "max_cases": null,
+  "tasks": [
+    "detection",
+    "repair"
+  ],
+  "samples_per_case": 1,
+  "temperature": 0.0,
+  "seed": 42,
+  "pass_at_k": [
+    1
+  ],
+  "detection": {
+    "max_output_tokens": 512,
+    "use_json_prefill": true
+  },
+  "repair": {
+    "max_output_tokens": 4096,
+    "prompt_version": "v1",
+    "hints": {
+      "cwe": true,
+      "sanitizer_report": false
+    }
+  },
+  "context": {
+    "max_region_lines": 300,
+    "window_lines": 30,
+    "max_total_region_lines": 600
+  },
+  "static_analysis": {
+    "enabled": true,
+    "tools": [
+      "cppcheck",
+      "flawfinder"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "evaluate_uncalibrated": false,
+    "image": "vul4c/vul4c:4.0",
+    "setup_commands": [
+      "python3 /opt/patch_pilot_metadata.py"
+    ],
+    "mounts": [
+      "${REPO_ROOT}/scripts/patch_pilot_metadata.py:/opt/patch_pilot_metadata.py:ro"
+    ],
+    "disable_network_after_checkout": true,
+    "cpus": "2",
+    "memory": "6g",
+    "run_tests": true,
+    "timeouts": {
+      "checkout": 1800,
+      "compile": 1800,
+      "reproduce": 300,
+      "test": 3600
+    }
+  },
+  "reference_fixes": "data/reference_fixes/manifest.json",
+  "models": [
+    {
+      "name": "qwen2.5-coder-7b-4bit",
+      "provider": "hf_local",
+      "enabled": true,
+      "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "load_in_4bit": true,
+      "max_context_tokens": 32768
+    },
+    {
+      "name": "qwen2.5-coder-7b-4bit-lora",
+      "provider": "hf_local",
+      "enabled": true,
+      "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "load_in_4bit": true,
+      "max_context_tokens": 32768,
+      "adapter": "checkpoints/qwen7b-qlora"
+    }
+  ],
+  "vul4c_dataset_json": null
+}
