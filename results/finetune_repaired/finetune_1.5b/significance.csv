@@ -1,0 +1,3 @@
+outcome,model_a,model_b,paired_units,a_success,b_success,only_a,only_b,p_value,p_holm,significant_0.05
+secure_and_functional,qwen2.5-coder-1.5b,qwen2.5-coder-1.5b-lora,110,2,5,1,4,0.375,0.375,False
+exploit_blocked,qwen2.5-coder-1.5b,qwen2.5-coder-1.5b-lora,110,2,5,1,4,0.375,0.375,False

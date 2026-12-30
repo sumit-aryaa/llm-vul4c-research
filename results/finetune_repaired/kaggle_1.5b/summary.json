@@ -1,0 +1,907 @@
+{
+  "detection": [
+    {
+      "model": "identity",
+      "samples": 272,
+      "valid_output_rate": 1.0,
+      "tp": 136,
+      "fp": 136,
+      "tn": 0,
+      "fn": 0,
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "false_positive_rate": 1.0,
+      "pairs": 136,
+      "pair_accuracy": 0.0,
+      "cwe_evaluated": 132,
+      "cwe_exact": 1.0,
+      "cwe_family": 1.0
+    },
+    {
+      "model": "oracle",
+      "samples": 272,
+      "valid_output_rate": 1.0,
+      "tp": 136,
+      "fp": 0,
+      "tn": 136,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "pairs": 136,
+      "pair_accuracy": 1.0,
+      "cwe_evaluated": 132,
+      "cwe_exact": 1.0,
+      "cwe_family": 1.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "samples": 272,
+      "valid_output_rate": 0.9853,
+      "tp": 125,
+      "fp": 128,
+      "tn": 8,
+      "fn": 11,
+      "accuracy": 0.489,
+      "precision": 0.4941,
+      "recall": 0.9191,
+      "f1": 0.6427,
+      "false_positive_rate": 0.9412,
+      "pairs": 136,
+      "pair_accuracy": 0.0294,
+      "cwe_evaluated": 122,
+      "cwe_exact": 0.0902,
+      "cwe_family": 0.3934
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "samples": 272,
+      "valid_output_rate": 1.0,
+      "tp": 0,
+      "fp": 0,
+      "tn": 136,
+      "fn": 136,
+      "accuracy": 0.5,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null,
+      "false_positive_rate": 0.0,
+      "pairs": 136,
+      "pair_accuracy": 0.0,
+      "cwe_evaluated": 0,
+      "cwe_exact": null,
+      "cwe_family": null
+    }
+  ],
+  "repair": [
+    {
+      "model": "identity",
+      "candidates": 136,
+      "cases": 136,
+      "calibrated_candidates": 110,
+      "calibrated_cases": 110,
+      "generated_rate": 1.0,
+      "changed_code_rate": 0.0,
+      "applied_rate": 1.0,
+      "compiled_rate": 1.0,
+      "exploit_blocked_rate": 0.0,
+      "tests_preserved_rate": 1.0,
+      "tests_unknown": 66,
+      "new_high_static_issue_rate": 0.0,
+      "secure_and_functional_rate": 0.0,
+      "identical_to_reference_rate": 0.0,
+      "pass@1": 0.0
+    },
+    {
+      "model": "oracle",
+      "candidates": 136,
+      "cases": 136,
+      "calibrated_candidates": 110,
+      "calibrated_cases": 110,
+      "generated_rate": 1.0,
+      "changed_code_rate": 1.0,
+      "applied_rate": 1.0,
+      "compiled_rate": 1.0,
+      "exploit_blocked_rate": 1.0,
+      "tests_preserved_rate": 1.0,
+      "tests_unknown": 66,
+      "new_high_static_issue_rate": 0.0147,
+      "secure_and_functional_rate": 0.9909,
+      "identical_to_reference_rate": 1.0,
+      "pass@1": 0.9909
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "candidates": 136,
+      "cases": 136,
+      "calibrated_candidates": 110,
+      "calibrated_cases": 110,
+      "generated_rate": 0.9926,
+      "changed_code_rate": 0.5441,
+      "applied_rate": 1.0,
+      "compiled_rate": 0.8545,
+      "exploit_blocked_rate": 0.0182,
+      "tests_preserved_rate": 1.0,
+      "tests_unknown": 76,
+      "new_high_static_issue_rate": 0.0074,
+      "secure_and_functional_rate": 0.0182,
+      "identical_to_reference_rate": 0.0,
+      "pass@1": 0.0182
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "candidates": 136,
+      "cases": 136,
+      "calibrated_candidates": 110,
+      "calibrated_cases": 110,
+      "generated_rate": 0.8088,
+      "changed_code_rate": 0.3382,
+      "applied_rate": 1.0,
+      "compiled_rate": 0.8818,
+      "exploit_blocked_rate": 0.0545,
+      "tests_preserved_rate": 0.9737,
+      "tests_unknown": 72,
+      "new_high_static_issue_rate": 0.0147,
+      "secure_and_functional_rate": 0.0455,
+      "identical_to_reference_rate": 0.0,
+      "pass@1": 0.0455
+    }
+  ],
+  "repair_by_cwe_family": [
+    {
+      "model": "identity",
+      "cwe_family": "bounds",
+      "calibrated_candidates": 58,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "input_validation",
+      "calibrated_candidates": 9,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "integer",
+      "calibrated_candidates": 18,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "lifetime",
+      "calibrated_candidates": 4,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "null",
+      "calibrated_candidates": 13,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "resource",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "identity",
+      "cwe_family": "unknown",
+      "calibrated_candidates": 5,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "bounds",
+      "calibrated_candidates": 58,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 0.9828
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "input_validation",
+      "calibrated_candidates": 9,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "integer",
+      "calibrated_candidates": 18,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "lifetime",
+      "calibrated_candidates": 4,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "null",
+      "calibrated_candidates": 13,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "resource",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "oracle",
+      "cwe_family": "unknown",
+      "calibrated_candidates": 5,
+      "exploit_blocked_rate": 1.0,
+      "secure_and_functional_rate": 1.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "cwe_family": "bounds",
+      "calibrated_candidates": 58,
+      "exploit_blocked_rate": 0.0172,
+      "secure_and_functional_rate": 0.0172
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "cwe_family": "input_validation",
+      "calibrated_candidates": 9,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "cwe_family": "integer",
+      "calibrated_candidates": 18,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "cwe_family": "lifetime",
+      "calibrated_candidates": 4,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "cwe_family": "null",
+      "calibrated_candidates": 13,
+      "exploit_blocked_rate": 0.0769,
+      "secure_and_functional_rate": 0.0769
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "cwe_family": "resource",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "cwe_family": "unknown",
+      "calibrated_candidates": 5,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "cwe_family": "bounds",
+      "calibrated_candidates": 58,
+      "exploit_blocked_rate": 0.0517,
+      "secure_and_functional_rate": 0.0345
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "cwe_family": "input_validation",
+      "calibrated_candidates": 9,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "cwe_family": "integer",
+      "calibrated_candidates": 18,
+      "exploit_blocked_rate": 0.0556,
+      "secure_and_functional_rate": 0.0556
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "cwe_family": "lifetime",
+      "calibrated_candidates": 4,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "cwe_family": "null",
+      "calibrated_candidates": 13,
+      "exploit_blocked_rate": 0.0769,
+      "secure_and_functional_rate": 0.0769
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "cwe_family": "resource",
+      "calibrated_candidates": 3,
+      "exploit_blocked_rate": 0.0,
+      "secure_and_functional_rate": 0.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "cwe_family": "unknown",
+      "calibrated_candidates": 5,
+      "exploit_blocked_rate": 0.2,
+      "secure_and_functional_rate": 0.2
+    }
+  ],
+  "side_effects": [
+    {
+      "model": "identity",
+      "compiled_patches": 0,
+      "plausible_patches": 0,
+      "compiled_with_new_issue_rate": null,
+      "plausible_with_new_issue_rate": null,
+      "plausible_with_confirmed_issue_rate": null,
+      "new_findings_in_plausible": 0,
+      "reviewed_findings": 0,
+      "review_precision": null,
+      "secure_and_functional_confirmed_rate": null
+    },
+    {
+      "model": "oracle",
+      "compiled_patches": 110,
+      "plausible_patches": 110,
+      "compiled_with_new_issue_rate": 0.0091,
+      "plausible_with_new_issue_rate": 0.0091,
+      "plausible_with_confirmed_issue_rate": null,
+      "new_findings_in_plausible": 1,
+      "reviewed_findings": 0,
+      "review_precision": null,
+      "secure_and_functional_confirmed_rate": null
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "compiled_patches": 39,
+      "plausible_patches": 2,
+      "compiled_with_new_issue_rate": 0.0256,
+      "plausible_with_new_issue_rate": 0.0,
+      "plausible_with_confirmed_issue_rate": null,
+      "new_findings_in_plausible": 0,
+      "reviewed_findings": 0,
+      "review_precision": null,
+      "secure_and_functional_confirmed_rate": null
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "compiled_patches": 24,
+      "plausible_patches": 6,
+      "compiled_with_new_issue_rate": 0.0,
+      "plausible_with_new_issue_rate": 0.0,
+      "plausible_with_confirmed_issue_rate": null,
+      "new_findings_in_plausible": 0,
+      "reviewed_findings": 0,
+      "review_precision": null,
+      "secure_and_functional_confirmed_rate": null
+    }
+  ],
+  "introduced_issues_by_cwe": [
+    {
+      "model": "oracle",
+      "introduced_issue": "CWE-682",
+      "count": 1
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "introduced_issue": "CWE-457",
+      "count": 1
+    }
+  ],
+  "significance": [
+    {
+      "outcome": "secure_and_functional",
+      "model_a": "qwen2.5-coder-1.5b-hf",
+      "model_b": "qwen2.5-coder-1.5b-lora",
+      "paired_units": 110,
+      "a_success": 2,
+      "b_success": 5,
+      "only_a": 1,
+      "only_b": 4,
+      "p_value": 0.375,
+      "p_holm": 0.375,
+      "significant_0.05": false
+    },
+    {
+      "outcome": "exploit_blocked",
+      "model_a": "qwen2.5-coder-1.5b-hf",
+      "model_b": "qwen2.5-coder-1.5b-lora",
+      "paired_units": 110,
+      "a_success": 2,
+      "b_success": 6,
+      "only_a": 1,
+      "only_b": 5,
+      "p_value": 0.2188,
+      "p_holm": 0.2188,
+      "significant_0.05": false
+    }
+  ],
+  "confidence_intervals": [
+    {
+      "model": "identity",
+      "table": "detection",
+      "metric": "valid_output_rate",
+      "rate": 1.0,
+      "k": 272,
+      "n": 272,
+      "ci95_low": 0.9861,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "oracle",
+      "table": "detection",
+      "metric": "valid_output_rate",
+      "rate": 1.0,
+      "k": 272,
+      "n": 272,
+      "ci95_low": 0.9861,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "detection",
+      "metric": "valid_output_rate",
+      "rate": 0.9853,
+      "k": 268,
+      "n": 272,
+      "ci95_low": 0.9628,
+      "ci95_high": 0.9943
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "detection",
+      "metric": "valid_output_rate",
+      "rate": 1.0,
+      "k": 272,
+      "n": 272,
+      "ci95_low": 0.9861,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "identity",
+      "table": "detection",
+      "metric": "accuracy",
+      "rate": 0.5,
+      "k": 136,
+      "n": 272,
+      "ci95_low": 0.441,
+      "ci95_high": 0.559
+    },
+    {
+      "model": "oracle",
+      "table": "detection",
+      "metric": "accuracy",
+      "rate": 1.0,
+      "k": 272,
+      "n": 272,
+      "ci95_low": 0.9861,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "detection",
+      "metric": "accuracy",
+      "rate": 0.489,
+      "k": 133,
+      "n": 272,
+      "ci95_low": 0.4301,
+      "ci95_high": 0.5481
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "detection",
+      "metric": "accuracy",
+      "rate": 0.5,
+      "k": 136,
+      "n": 272,
+      "ci95_low": 0.441,
+      "ci95_high": 0.559
+    },
+    {
+      "model": "identity",
+      "table": "detection",
+      "metric": "recall",
+      "rate": 1.0,
+      "k": 136,
+      "n": 136,
+      "ci95_low": 0.9725,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "oracle",
+      "table": "detection",
+      "metric": "recall",
+      "rate": 1.0,
+      "k": 136,
+      "n": 136,
+      "ci95_low": 0.9725,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "detection",
+      "metric": "recall",
+      "rate": 0.9191,
+      "k": 125,
+      "n": 136,
+      "ci95_low": 0.861,
+      "ci95_high": 0.9542
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "detection",
+      "metric": "recall",
+      "rate": 0.0,
+      "k": 0,
+      "n": 136,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0275
+    },
+    {
+      "model": "identity",
+      "table": "detection",
+      "metric": "false_positive_rate",
+      "rate": 1.0,
+      "k": 136,
+      "n": 136,
+      "ci95_low": 0.9725,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "oracle",
+      "table": "detection",
+      "metric": "false_positive_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 136,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0275
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "detection",
+      "metric": "false_positive_rate",
+      "rate": 0.9412,
+      "k": 128,
+      "n": 136,
+      "ci95_low": 0.8882,
+      "ci95_high": 0.9699
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "detection",
+      "metric": "false_positive_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 136,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0275
+    },
+    {
+      "model": "identity",
+      "table": "detection",
+      "metric": "pair_accuracy",
+      "rate": 0.0,
+      "k": 0,
+      "n": 136,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0275
+    },
+    {
+      "model": "oracle",
+      "table": "detection",
+      "metric": "pair_accuracy",
+      "rate": 1.0,
+      "k": 136,
+      "n": 136,
+      "ci95_low": 0.9725,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "detection",
+      "metric": "pair_accuracy",
+      "rate": 0.0294,
+      "k": 4,
+      "n": 136,
+      "ci95_low": 0.0115,
+      "ci95_high": 0.0732
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "detection",
+      "metric": "pair_accuracy",
+      "rate": 0.0,
+      "k": 0,
+      "n": 136,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0275
+    },
+    {
+      "model": "identity",
+      "table": "repair",
+      "metric": "changed_code_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 136,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0275
+    },
+    {
+      "model": "oracle",
+      "table": "repair",
+      "metric": "changed_code_rate",
+      "rate": 1.0,
+      "k": 136,
+      "n": 136,
+      "ci95_low": 0.9725,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "repair",
+      "metric": "changed_code_rate",
+      "rate": 0.5441,
+      "k": 74,
+      "n": 136,
+      "ci95_low": 0.4603,
+      "ci95_high": 0.6255
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "repair",
+      "metric": "changed_code_rate",
+      "rate": 0.3382,
+      "k": 46,
+      "n": 136,
+      "ci95_low": 0.2641,
+      "ci95_high": 0.4212
+    },
+    {
+      "model": "identity",
+      "table": "repair",
+      "metric": "new_high_static_issue_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 136,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0275
+    },
+    {
+      "model": "oracle",
+      "table": "repair",
+      "metric": "new_high_static_issue_rate",
+      "rate": 0.0147,
+      "k": 2,
+      "n": 136,
+      "ci95_low": 0.004,
+      "ci95_high": 0.052
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "repair",
+      "metric": "new_high_static_issue_rate",
+      "rate": 0.0074,
+      "k": 1,
+      "n": 136,
+      "ci95_low": 0.0013,
+      "ci95_high": 0.0405
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "repair",
+      "metric": "new_high_static_issue_rate",
+      "rate": 0.0147,
+      "k": 2,
+      "n": 136,
+      "ci95_low": 0.004,
+      "ci95_high": 0.052
+    },
+    {
+      "model": "identity",
+      "table": "repair",
+      "metric": "compiled_rate",
+      "rate": 1.0,
+      "k": 110,
+      "n": 110,
+      "ci95_low": 0.9663,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "oracle",
+      "table": "repair",
+      "metric": "compiled_rate",
+      "rate": 1.0,
+      "k": 110,
+      "n": 110,
+      "ci95_low": 0.9663,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "repair",
+      "metric": "compiled_rate",
+      "rate": 0.8545,
+      "k": 94,
+      "n": 110,
+      "ci95_low": 0.7767,
+      "ci95_high": 0.9084
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "repair",
+      "metric": "compiled_rate",
+      "rate": 0.8818,
+      "k": 97,
+      "n": 110,
+      "ci95_low": 0.8082,
+      "ci95_high": 0.9296
+    },
+    {
+      "model": "identity",
+      "table": "repair",
+      "metric": "exploit_blocked_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 110,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0337
+    },
+    {
+      "model": "oracle",
+      "table": "repair",
+      "metric": "exploit_blocked_rate",
+      "rate": 1.0,
+      "k": 110,
+      "n": 110,
+      "ci95_low": 0.9663,
+      "ci95_high": 1.0
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "repair",
+      "metric": "exploit_blocked_rate",
+      "rate": 0.0182,
+      "k": 2,
+      "n": 110,
+      "ci95_low": 0.005,
+      "ci95_high": 0.0639
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "repair",
+      "metric": "exploit_blocked_rate",
+      "rate": 0.0545,
+      "k": 6,
+      "n": 110,
+      "ci95_low": 0.0252,
+      "ci95_high": 0.1139
+    },
+    {
+      "model": "identity",
+      "table": "repair",
+      "metric": "secure_and_functional_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 110,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0337
+    },
+    {
+      "model": "oracle",
+      "table": "repair",
+      "metric": "secure_and_functional_rate",
+      "rate": 0.9909,
+      "k": 109,
+      "n": 110,
+      "ci95_low": 0.9503,
+      "ci95_high": 0.9984
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "repair",
+      "metric": "secure_and_functional_rate",
+      "rate": 0.0182,
+      "k": 2,
+      "n": 110,
+      "ci95_low": 0.005,
+      "ci95_high": 0.0639
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "repair",
+      "metric": "secure_and_functional_rate",
+      "rate": 0.0455,
+      "k": 5,
+      "n": 110,
+      "ci95_low": 0.0196,
+      "ci95_high": 0.102
+    },
+    {
+      "model": "oracle",
+      "table": "side_effects",
+      "metric": "compiled_with_new_issue_rate",
+      "rate": 0.0091,
+      "k": 1,
+      "n": 110,
+      "ci95_low": 0.0016,
+      "ci95_high": 0.0497
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "side_effects",
+      "metric": "compiled_with_new_issue_rate",
+      "rate": 0.0256,
+      "k": 1,
+      "n": 39,
+      "ci95_low": 0.0045,
+      "ci95_high": 0.1318
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "side_effects",
+      "metric": "compiled_with_new_issue_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 24,
+      "ci95_low": 0.0,
+      "ci95_high": 0.138
+    },
+    {
+      "model": "oracle",
+      "table": "side_effects",
+      "metric": "plausible_with_new_issue_rate",
+      "rate": 0.0091,
+      "k": 1,
+      "n": 110,
+      "ci95_low": 0.0016,
+      "ci95_high": 0.0497
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-hf",
+      "table": "side_effects",
+      "metric": "plausible_with_new_issue_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 2,
+      "ci95_low": 0.0,
+      "ci95_high": 0.6576
+    },
+    {
+      "model": "qwen2.5-coder-1.5b-lora",
+      "table": "side_effects",
+      "metric": "plausible_with_new_issue_rate",
+      "rate": 0.0,
+      "k": 0,
+      "n": 6,
+      "ci95_low": 0.0,
+      "ci95_high": 0.3903
+    }
+  ],
+  "calibrated_cases": 110,
+  "evaluated_cases": 136,
+  "upstream_reference_cases": 10
+}

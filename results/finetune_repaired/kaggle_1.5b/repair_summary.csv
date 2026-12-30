@@ -1,0 +1,5 @@
+model,candidates,cases,calibrated_candidates,calibrated_cases,generated_rate,changed_code_rate,applied_rate,compiled_rate,exploit_blocked_rate,tests_preserved_rate,tests_unknown,new_high_static_issue_rate,secure_and_functional_rate,identical_to_reference_rate,pass@1
+identity,136,136,110,110,1.0,0.0,1.0,1.0,0.0,1.0,66,0.0,0.0,0.0,0.0
+oracle,136,136,110,110,1.0,1.0,1.0,1.0,1.0,1.0,66,0.0147,0.9909,1.0,0.9909
+qwen2.5-coder-1.5b-hf,136,136,110,110,0.9926,0.5441,1.0,0.8545,0.0182,1.0,76,0.0074,0.0182,0.0,0.0182
+qwen2.5-coder-1.5b-lora,136,136,110,110,0.8088,0.3382,1.0,0.8818,0.0545,0.9737,72,0.0147,0.0455,0.0,0.0455
