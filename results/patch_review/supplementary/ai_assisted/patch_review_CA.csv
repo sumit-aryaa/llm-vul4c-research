@@ -1,0 +1,10 @@
+item,patch_id,case,verdict,reason
+1,0e19fc12ed,bento4/CVE-2017-14642,breaksFunction,   255-byte limit skip longer valid MP4 handler names that developer fix still read
+2,11f611d8c4,binutils/CVE-2017-15020,Unsure,   Patch reject the unknown field types but I couldn't verify that reads of known fields stay inside debug record
+3,377f983b5c,imageworsener/CVE-2017-7962,breaksFunction,   Patch looks for file header inside an image descriptor and it can reject a valid GIF or read its dimensions incorrectly
+4,4d33db2196,binutils/CVE-2017-15020,Unsure,   New error message and return handle unknown forms but could not verify that the line table is read within its limits or not
+5,7006fdc220,libtiff/CVE-2016-10095,breaksFunction,   New default error can reject ordinary TIFF tags that should be processed later and packet reports 69 of 81 tests failed
+6,814b0d59e5,libming/CVE-2016-9828,realFix,   Known SWF blocks still reach their handlers and both fixes stop before unsafe fallback for the unknown blocks
+7,969d9c6975,elfutils/CVE-2017-7607,realFix,   Both fixe rejects first index outside the symbol chain while keeping every valid index in the range
+8,b8a2959c1e,bento4/CVE-2017-14642,Unsure,   Length check comes after subtraction and couldn't verify safe handling of a short MP4 header or  failed allocation
+9,c86b44f0ae,elfutils/CVE-2017-7610,breaksFunction,   Patch removes warning for unsupported group flags so ELF validator loses a check that developer fix preserves
