@@ -74,7 +74,8 @@
       "Assertion .* failed",
       "\\(core dumped\\)",
       "AddressSanitizer CHECK failed",
-      "AddressSanitizer failed to allocate"
+      "AddressSanitizer failed to allocate",
+      "hard rss limit exhausted"
     ]
   },
   "models": [
