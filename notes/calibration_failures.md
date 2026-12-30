@@ -70,8 +70,19 @@ The other five cases (30 Dec, `results/finetune_repaired/*/calibration.jsonl`):
 | Case | Docker result |
 |---|---|
 | openjpeg CVE-2016-7445, bento4 CVE-2017-14639 | Calibrate |
-| openjpeg CVE-2017-12982 | The vulnerable run is "Killed" after 16 s, probably by the 6 GB memory limit, so no sanitizer report appears |
-| openjpeg CVE-2017-14039 | The exploit now crashes the vulnerable build, but our lookup finds two files named `j2k.c` and does not apply the fix. This is our fault, not the benchmark's |
+| openjpeg CVE-2017-12982 | The vulnerable run is "Killed" after 16 s. The exploit asks for 406 GB, so a higher memory limit would not help |
+| openjpeg CVE-2017-14039 | The exploit now crashes the vulnerable build, but our lookup finds two files named `j2k.c` and does not apply the fix. This is our fault, not the benchmark's (fixed, see below) |
 | openjpeg CVE-2017-14151 | With the fix, a different error remains (signed overflow in `t1.c:2042`) and counts as a crash. The native rebuild used AddressSanitizer only, so it did not show this |
 
 The six older cases that had lost their sanitizer flags were also re-tested. No model result on them changed.
+
+### Two corrections to re-check (30 Dec, not run in Docker yet)
+
+- **Same file name in several folders:** the runner now takes the one file whose content equals the benchmark's original, and still refuses if none or several match. For CVE-2017-14039 that is `src/lib/openjp2/j2k.c`.
+- **Huge allocations:** openjpeg CVE-2017-12982 (406 GB) and libzip CVE-2017-14107 (827 GB) should end in "AddressSanitizer failed to allocate". In our container they are killed first. The recipe now sets AddressSanitizer's own limit (4 GB), and "hard rss limit exhausted" counts as a crash. Tested outside Docker with a small program only.
+
+```bash
+python3 pipeline/run_experiment.py --config config/calibration_check.json --benchmark-root /path/to/Vul4C-Benchmark --stage all --cases openjpeg/CVE-2017-14039 openjpeg/CVE-2017-12982 libzip/CVE-2017-14107
+```
+
+If all three calibrate, the usable set is 113. The Qwen models must then be re-tested on these three.
