@@ -1,6 +1,6 @@
 # Why 33 cases fail calibration
 
-Status on 28 Dec 2026, from the stored logs in `results/finetune_1.5b_base_vs_lora/calibration.jsonl` and native rebuilds outside Docker. **Update 29 Dec: the Docker check below passed for all five cases (`results/calibration_check/`), so they are usable with the repaired recipes.** The stored model results still use the old 103 cases, because no model has been evaluated on the recovered ones.
+Status on 28 Dec 2026, from the stored logs in `results/finetune_1.5b_base_vs_lora/calibration.jsonl` and native rebuilds outside Docker. **Update 29 Dec: the Docker check below passed for all five cases (`results/calibration_check/`), so they are usable with the repaired recipes.** **Update 30 Dec: seven of the ten recovered cases calibrate in Docker, so the usable set is 110.** The Qwen models were re-tested on it (`results/finetune_repaired/`). The older result folders use 103 cases.
 
 ## Summary
 
@@ -65,8 +65,13 @@ python3 pipeline/run_experiment.py --config config/calibration_check.json --benc
 
 Result (29 Dec 2026, `vul4c/vul4c:4.0`): all five calibrate. Oracle blocks the exploit in 5 of 5, identity in 0 of 5. For libming CVE-2018-8964 this also confirms the choice of input file (`decompileDELETE`).
 
-Next: run the other five cases that were reproduced only outside Docker (openjpeg CVE-2016-7445, CVE-2017-12982, CVE-2017-14039, CVE-2017-14151 and bento4 CVE-2017-14639). If they pass too, the usable set is 113.
+The other five cases (30 Dec, `results/finetune_repaired/*/calibration.jsonl`):
 
-```bash
-python3 pipeline/run_experiment.py --config config/calibration_check.json --benchmark-root /path/to/Vul4C-Benchmark --stage all --cases openjpeg/CVE-2016-7445 openjpeg/CVE-2017-12982 openjpeg/CVE-2017-14039 openjpeg/CVE-2017-14151 bento4/CVE-2017-14639
-```
+| Case | Docker result |
+|---|---|
+| openjpeg CVE-2016-7445, bento4 CVE-2017-14639 | Calibrate |
+| openjpeg CVE-2017-12982 | The vulnerable run is "Killed" after 16 s, probably by the 6 GB memory limit, so no sanitizer report appears |
+| openjpeg CVE-2017-14039 | The exploit now crashes the vulnerable build, but our lookup finds two files named `j2k.c` and does not apply the fix. This is our fault, not the benchmark's |
+| openjpeg CVE-2017-14151 | With the fix, a different error remains (signed overflow in `t1.c:2042`) and counts as a crash. The native rebuild used AddressSanitizer only, so it did not show this |
+
+The six older cases that had lost their sanitizer flags were also re-tested. No model result on them changed.
