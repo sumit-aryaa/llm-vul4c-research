@@ -150,6 +150,20 @@ Trained and evaluated on PC-2, on the same training pairs for both sizes. Result
 - **Reading the seven counted 7B patches** (AI reading, to be confirmed by human reviewers): elfutils CVE-2017-7607 and libzip CVE-2017-12858 equal the developers' fix. elfutils CVE-2017-7611 adds the missing size check. bento4 CVE-2017-14642 (same patch as the base), audiofile CVE-2017-6838 and libming CVE-2016-9264 look plausible but differ from the developers' fix. imagemagick CVE-2017-12877 deletes the image-list clean-up, so it may break normal files.
 - libtiff CVE-2016-9273 blocks the exploit but fails 69 of 81 tests, so it is not counted.
 
+### Re-test with the repaired recipes (110 usable cases)
+
+Same stored answers, `results/finetune_repaired/`. These replace the 103-case numbers.
+
+| Model | Exploit blocked | `secure_and_functional` | Paired test on fixed cases, base vs LoRA |
+|---|---|---|---|
+| 1.5B base | 2 | 2 | |
+| 1.5B LoRA, PC-2 run | 5 | 5 | p = 0.38 |
+| 1.5B LoRA, Kaggle run | 6 | 5 | p = 0.38 |
+| 7B base (4-bit) | 4 | 4 | |
+| 7B LoRA (4-bit) | 10 | 9 | p = 0.063 (exploit blocked: p = 0.031) |
+
+The added cases do not change the 7B comparison: base and LoRA both solve the same two of them (bento4 CVE-2017-14639 and CVE-2017-14646).
+
 ## Caveats to state in the paper
 
 - PrimeVul labels are automatic. The authors report 86–92% correctness in a manual check, so some training labels are wrong.
