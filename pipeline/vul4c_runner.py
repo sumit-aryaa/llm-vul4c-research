@@ -342,6 +342,11 @@ class CaseSandbox:
             locate = (
                 f"f=$(git ls-files 2>/dev/null | grep -E '(^|/){re.escape(base)}$'); "
                 f"n=$(printf '%s\\n' \"$f\" | grep -c .); "
+                # Same name in several folders: take the one file that equals a known original.
+                f"if [ \"$n\" -gt 1 ]; then m=$(printf '%s\\n' \"$f\" | while IFS= read -r c; do "
+                f"s=$(sha256sum \"$c\" | cut -d' ' -f1); "
+                f"case \"$s\" in {'|'.join(h for h, _ in variants)}) printf '%s\\n' \"$c\";; esac; done); "
+                f"if [ \"$(printf '%s\\n' \"$m\" | grep -c .)\" = 1 ]; then f=$m; n=1; fi; fi; "
                 f"if [ \"$n\" != 1 ]; then echo \"VUL4C_EVAL: cannot uniquely locate {base} ($n matches)\"; exit 3; fi; "
             )
         script = (
