@@ -6,7 +6,7 @@
 
 - No AI tool: not for the verdict, the reason or an explanation of the code. Documentation, NVD and web search are fine.
 - Do not discuss items until both reviewers have finished.
-- Do not open `sources.json`, the other reviewer's sheet or pull request, or anything in `notes/`.
+- Do not open `sources.json`, the other reviewer's sheet or pull request, or anything in `notes/` or `supplementary/`.
 - If you have already seen someone's (or an AI's) verdict on an item, still review it, and start your reason with `[seen before]`. The paper must report this.
 
 ## Set up (once)
