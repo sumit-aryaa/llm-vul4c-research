@@ -203,6 +203,15 @@ def _tail(text: str, n: int = 4000) -> str:
     return text if len(text) <= n else "...[truncated]...\n" + text[-n:]
 
 
+_CRASH_DETAIL_RE = re.compile(r"ERROR: |SUMMARY: |runtime error: |Assertion|Aborted|Segmentation fault|^\s*#[0-4] ")
+
+
+def crash_details(output: str, limit: int = 40) -> str:
+    """The lines that say what crashed and where, so results can be re-scored without Docker."""
+    lines = [line[:300] for line in output.splitlines() if _CRASH_DETAIL_RE.search(line)]
+    return "\n".join(lines[:limit])
+
+
 # Automake test-suite summary as printed by `make check` (what `vul4c test` runs).
 _TEST_COUNT_RES = {
     "total": re.compile(r"^#\s*TOTAL:\s+(\d+)", re.M),
@@ -419,6 +428,8 @@ class CaseSandbox:
                 result.exploit_outcome = "timeout"
             else:
                 result.exploit_outcome = "crash" if self.is_crash(x.output) else "no_crash"
+                if result.exploit_outcome == "crash":
+                    result.logs["crash"] = crash_details(x.output)
 
             if self.cfg.run_tests:
                 c2 = self._sh(self._cmd("compile_no_flags", dir=self.case_dir), t["compile"])
