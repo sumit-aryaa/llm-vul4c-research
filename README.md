@@ -13,7 +13,7 @@ This project tests open coding LLMs on real C/C++ vulnerabilities from the [Vul4
 1. **Detection:** is this function vulnerable, and which CWE is it?
 2. **Repair:** rewrite the function so that the vulnerability is gone.
 
-Every repair is checked in a Docker sandbox: does it compile, does the proof-of-concept exploit still crash the program, do the project's tests still pass, and does static analysis find any new high-severity issue? The pipeline then compares the base models, and later a LoRA fine-tuned model, on exactly the same cases and prompts.
+Every repair is checked in a Docker sandbox: does it compile, does the proof-of-concept exploit still crash the program, do the project's tests still pass, and does static analysis find any new high-severity issue? The pipeline then compares base and LoRA fine-tuned models on exactly the same cases and prompts.
 
 ## Research questions
 
@@ -35,36 +35,38 @@ Of the 144 Vul4C cases, 8 are skipped because the changed code is too long, leav
 
 ## Results so far
 
-### Detection: Qwen2.5-Coder 1.5B vs 7B (136 cases, 272 prompts, via Ollama)
+Status: 31 December 2026. **110 of the 136 cases are usable for repair**: the exploit crashes the unpatched build and the human fix stops it. Three more corrected cases are waiting for a Docker check. No large model has been tested yet.
 
-| Model | Accuracy | Recall | False-positive rate | Pair accuracy | CWE family match |
-|---|---|---|---|---|---|
-| Qwen2.5-Coder-1.5B | 50.0% | 99.3% | 99.3% | 0.0% | 47.3% |
-| Qwen2.5-Coder-7B | 48.5% | 19.1% | 22.1% | 4.4% | 45.8% |
+### Repair (110 usable cases, one answer per case)
 
-Neither model can tell vulnerable code from fixed code. The 1.5B model calls almost everything vulnerable; the 7B model calls most things safe. Both are at chance level.
-
-### Repair, static checks only (136 cases, repair prompt `v1`)
-
-| Model | Answer contained code | New high-severity static finding |
-|---|---|---|
-| Qwen2.5-Coder-1.5B | 94.8% | 2.9% |
-| Qwen2.5-Coder-7B | 90.4% | 2.2% |
-
-In half of the cases the 1.5B model returned the vulnerable code unchanged. The compile, exploit and test results for the full set are still to come from the Docker run.
-
-### Docker pilot (6 calibrated cases, repair prompt `v2`)
-
-| Model | Compiled | Exploit blocked | Secure and functional |
+| Model | Exploit blocked | Secure and functional | Base vs LoRA |
 |---|---|---|---|
-| oracle (human fix) | 6/6 | 6/6 | 6/6 |
-| identity (no change) | 6/6 | 0/6 | 0/6 |
-| Qwen2.5-Coder-1.5B | 5/6 | 0/6 | 0/6 |
-| Qwen2.5-Coder-7B | 6/6 | 1/6 | 1/6 |
+| Qwen2.5-Coder-1.5B | 2 (1.8%) | 2 (1.8%) | |
+| Qwen2.5-Coder-1.5B + LoRA | 5 (4.5%) | 5 (4.5%) | p = 0.38 |
+| Qwen2.5-Coder-7B (4-bit) | 4 (3.6%) | 4 (3.6%) | |
+| Qwen2.5-Coder-7B (4-bit) + LoRA | 10 (9.1%) | 9 (8.2%) | p = 0.063 |
+| *oracle (human fix)* | 110 (100%) | 109 (99.1%) | |
+| *identity (no change)* | 0 | 0 | |
 
-The sanity models behave as expected, so the sandbox works end to end. The 1.5B vs 7B difference is not significant on 6 cases (McNemar p = 1.0).
+Small models rarely repair real vulnerabilities. Fine-tuning the 7B model looks promising, but the difference is not significant at the 0.05 level (paired exact McNemar test on secure and functional repairs). A second 1.5B training run on Kaggle also gave 5 secure and functional repairs. "Secure and functional" is an automatic check: many cases have no usable tests, and the human review of the patches is not finished.
 
-Full reports: [`results/comparison_1.5b_vs_7b/report.md`](results/comparison_1.5b_vs_7b/report.md) and [`results/docker_pilot/report.md`](results/docker_pilot/report.md). Notes on re-scoring after pipeline fixes are in [`results/qwen_1.5b_benchmark/RESCORE_NOTES.md`](results/qwen_1.5b_benchmark/RESCORE_NOTES.md).
+### Detection (136 cases, 272 prompts)
+
+| Model | Accuracy | Recall | False-positive rate | Pair accuracy |
+|---|---|---|---|---|
+| Qwen2.5-Coder-1.5B | 49.3% | 91.9% | 93.4% | 3.7% |
+| Qwen2.5-Coder-1.5B + LoRA | 50.0% | 0.0% | 0.0% | 0.0% |
+| Qwen2.5-Coder-7B (4-bit) | 48.2% | 10.3% | 14.0% | 2.2% |
+| Qwen2.5-Coder-7B (4-bit) + LoRA | 50.0% | 0.0% | 0.0% | 0.0% |
+
+No model can tell vulnerable code from fixed code. The 1.5B base model calls almost everything vulnerable; both fine-tuned models call everything safe.
+
+### Reports
+
+- Current results: [1.5B](results/finetune_repaired/finetune_1.5b/report.md), [7B](results/finetune_repaired/finetune_7b/report.md), [1.5B trained on Kaggle](results/finetune_repaired/kaggle_1.5b/report.md)
+- Why some cases are not usable: [`notes/calibration_failures.md`](notes/calibration_failures.md)
+- Fine-tuning details and the second detection benchmark (PrimeVul): [`notes/finetuning.md`](notes/finetuning.md)
+- Older runs, kept for the record: the other folders in `results/` use 6, 93 or 103 usable cases. Do not mix their numbers with the tables above.
 
 ## Fine-tuning without test-set leakage
 
@@ -138,8 +140,11 @@ Every stage is resumable. Add `--no-docker` to the evaluate stage for static ana
 - [x] Baseline detection and static repair results for Qwen2.5-Coder 1.5B and 7B
 - [x] Docker pilot with calibrated cases and sanity models
 - [x] Leak-free fine-tuning dataset builder and LoRA/QLoRA training script
-- [ ] Full Docker evaluation on all 136 cases
-- [ ] Fine-tuned model results and base vs fine-tuned comparison
+- [x] Full Docker evaluation of Qwen2.5-Coder 1.5B and 7B (136 cases, 110 usable)
+- [x] Fine-tuned model results and base vs fine-tuned comparison
+- [ ] Docker check of three more corrected cases
+- [ ] Large models, starting with DeepSeek V4 Pro
+- [ ] Human review of the patches that block the exploit (two reviewers)
 - [ ] Manual review of new static-analysis findings
 
 ## Documentation
@@ -150,6 +155,7 @@ Every stage is resumable. Add `--no-docker` to the evaluate stage for static ana
 | [`notes/baseline_inference.md`](notes/baseline_inference.md) | Loading models and running baseline inference |
 | [`notes/evaluation_pipeline.md`](notes/evaluation_pipeline.md) | Sandbox, metrics, method choices and known limitations |
 | [`notes/finetuning.md`](notes/finetuning.md) | Leak-free fine-tuning and evaluation of the adapter |
+| [`notes/calibration_failures.md`](notes/calibration_failures.md) | Why cases fail calibration, and the crash rule |
 
 ## Author
 
