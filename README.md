@@ -117,21 +117,38 @@ bash scripts/check_eval_environment.sh CVE-2017-6832   # one-case smoke test
 python3 -m unittest discover tests -v
 ```
 
-You also need a copy of the [Vul4C benchmark](https://github.com/SoK-Vul4C/SoK). Set `benchmark_root` in `config/experiment.json` to point at it.
+You also need a copy of the [Vul4C benchmark](https://github.com/SoK-Vul4C/SoK). In the commands below, replace `/path/to/Vul4C-Benchmark` with its location.
 
-### Run an experiment
+### Rebuild the reported tables
+
+This uses the saved model answers and evaluations. It needs no GPU, API key or Docker. The numbers should come out identical; only the date in `report.md` and the path in `config_used.json` change.
 
 ```bash
-# 1. Check the pipeline with the sanity models first (oracle ~100%, identity ~0%)
-python3 pipeline/run_experiment.py --config config/experiment.json --stage all --models oracle identity
-
-# 2. Add a real model
-python3 pipeline/run_experiment.py --config config/experiment.json --stage generate --models qwen2.5-coder-1.5b
-python3 pipeline/run_experiment.py --config config/experiment.json --stage evaluate
-python3 pipeline/run_experiment.py --config config/experiment.json --stage report
+python3 pipeline/run_experiment.py --config results/finetune_repaired/finetune_7b/config_used.json --benchmark-root /path/to/Vul4C-Benchmark --stage report
 ```
 
-Every stage is resumable. Add `--no-docker` to the evaluate stage for static analysis only.
+### Check the sandbox
+
+Five cases with the sanity models only. Expected: `oracle` blocks every exploit and `identity` blocks none.
+
+```bash
+python3 pipeline/run_experiment.py --config config/calibration_check.json --benchmark-root /path/to/Vul4C-Benchmark --stage all
+```
+
+### Run your own model
+
+1. Copy `config/deepseek.json` to a new file, change `experiment_name`, and replace the DeepSeek entry under `models`. `config/experiment.json` has example entries for local, Ollama and API models.
+2. Run the three stages:
+
+```bash
+python3 pipeline/run_experiment.py --config config/my_model.json --benchmark-root /path/to/Vul4C-Benchmark --stage generate
+python3 pipeline/run_experiment.py --config config/my_model.json --benchmark-root /path/to/Vul4C-Benchmark --stage evaluate
+python3 pipeline/run_experiment.py --config config/my_model.json --benchmark-root /path/to/Vul4C-Benchmark --stage report
+```
+
+Every stage is resumable. Add `--max-cases 3` for a short trial, or `--no-docker` to the evaluate stage for static analysis only. API keys are read from environment variables; never put them in a config file.
+
+`config/deepseek.json` uses the repaired exploit recipes behind the 110-case results. The older configs, including `config/experiment.json`, use the original recipes and give fewer usable cases.
 
 ## Project status
 
