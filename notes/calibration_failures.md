@@ -42,7 +42,13 @@ The 33 failures are not all benchmark faults, so do not report "33 of 136 Vul4C 
 | jasper CVE-2016-8887, CVE-2016-9560; binutils CVE-2017-9038; graphicsmagick CVE-2017-14103; zziplib CVE-2017-5974 | Still crashes with the fix. Cause not yet known. |
 | libming CVE-2016-9827; libtiff CVE-2016-10272 | Timeout with the fix. Cause not yet known. |
 
-CVE-2016-9398 and CVE-2017-7598 show a limit of our rule "any crash counts". Comparing the crash location before and after would treat them differently. Decide this before the final runs.
+### Rule for crashes at a different place (decided 31 Dec 2026, before any DeepSeek run)
+
+**Any crash on the exploit input counts as a failure, wherever it happens.** An input that still crashes the program is not safely handled, and the rule is the same for the human fix and for every model. The cost is known: jasper CVE-2016-9398, libtiff CVE-2017-7598 and openjpeg CVE-2017-14151 stay out, because another error remains after the human fix.
+
+Effect on the stored 110-case results: for the four PC-2 models, 353 repairs still crash. The stored log gives a readable location for 148 of them. In 138 the location is the same; in the other 10 it moved by one to six lines within the same file with the same error type, so it is the same bug in shifted code. None of these 148 would change under a location-based rule. The other 205 logs do not contain a readable location, so they were not checked.
+
+From now on the crash type and location are saved with each result (`logs.crash`), so another rule can be scored later without running Docker again.
 
 ## Effect on existing results
 
