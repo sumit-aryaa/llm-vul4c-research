@@ -18,6 +18,8 @@ results/*
 !results/calibration_check/
 !results/deepseek_v4_pro/
 !results/deepseek_v4_pro_pass5/
+!results/goat_large_models/
+!results/goat_large_models_pass5/
 cases/*
 !cases/README.md
 *.o
