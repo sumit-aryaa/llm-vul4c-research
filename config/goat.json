@@ -1,0 +1,141 @@
+{
+  "_comment": "Large models through the Command Code Provider API (GOAT plan). One answer per prompt at temperature 0. Set COMMANDCODE_API_KEY in the shell, never in this file. Run scripts/probe_api_models.py first: it shows which version is served and whether reasoning is off. The plan serves 'latest' versions and does not let us choose the host, so report the model name and the dates of the run. Uses the repaired exploit recipes: compare models only on the cases they share.",
+  "experiment_name": "goat_large_models",
+  "output_dir": "results",
+  "benchmark_root": null,
+  "vul4c_dataset_json": null,
+  "cases": [],
+  "max_cases": null,
+  "tasks": [
+    "detection",
+    "repair"
+  ],
+  "samples_per_case": 1,
+  "temperature": 0.0,
+  "seed": 42,
+  "pass_at_k": [
+    1
+  ],
+  "detection": {
+    "max_output_tokens": 512,
+    "use_json_prefill": true
+  },
+  "repair": {
+    "max_output_tokens": 4096,
+    "prompt_version": "v1",
+    "hints": {
+      "cwe": true,
+      "sanitizer_report": false
+    }
+  },
+  "context": {
+    "max_region_lines": 300,
+    "window_lines": 30,
+    "max_total_region_lines": 600
+  },
+  "static_analysis": {
+    "enabled": true,
+    "tools": [
+      "cppcheck",
+      "flawfinder"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "evaluate_uncalibrated": false,
+    "image": "vul4c/vul4c:4.0",
+    "setup_commands": [
+      "python3 /opt/patch_pilot_metadata.py",
+      "python3 /opt/repair_exploit_recipes.py"
+    ],
+    "mounts": [
+      "${REPO_ROOT}/scripts/patch_pilot_metadata.py:/opt/patch_pilot_metadata.py:ro",
+      "${REPO_ROOT}/scripts/repair_exploit_recipes.py:/opt/repair_exploit_recipes.py:ro"
+    ],
+    "disable_network_after_checkout": true,
+    "cpus": "2",
+    "memory": "6g",
+    "run_tests": true,
+    "timeouts": {
+      "checkout": 1800,
+      "compile": 1800,
+      "reproduce": 300,
+      "test": 3600
+    },
+    "crash_patterns": [
+      "ERROR: AddressSanitizer",
+      "ERROR: LeakSanitizer",
+      "UndefinedBehaviorSanitizer",
+      "runtime error:",
+      "ERROR: MemorySanitizer",
+      "Segmentation fault",
+      "SEGV on unknown address",
+      "stack smashing detected",
+      "Assertion .* failed",
+      "\\(core dumped\\)",
+      "AddressSanitizer CHECK failed",
+      "AddressSanitizer failed to allocate",
+      "hard rss limit exhausted"
+    ]
+  },
+  "models": [
+    {
+      "name": "oracle",
+      "provider": "oracle",
+      "enabled": true
+    },
+    {
+      "name": "identity",
+      "provider": "identity",
+      "enabled": true
+    },
+    {
+      "name": "deepseek-v4-pro-goat",
+      "provider": "openai_compatible",
+      "enabled": true,
+      "base_url": "https://api.commandcode.ai/provider/v1",
+      "model": "deepseek/deepseek-v4-pro",
+      "api_key_env": "COMMANDCODE_API_KEY",
+      "session_header": "CommandCode-Session-Id",
+      "extra_headers": {
+        "User-Agent": "llm-vul4c-research/1.0"
+      },
+      "timeout_seconds": 300,
+      "extra_body": {
+        "reasoning_effort": "off"
+      }
+    },
+    {
+      "name": "mistral-large-4-goat",
+      "provider": "openai_compatible",
+      "enabled": true,
+      "base_url": "https://api.commandcode.ai/provider/v1",
+      "model": "mistral/mistral-large-4",
+      "api_key_env": "COMMANDCODE_API_KEY",
+      "session_header": "CommandCode-Session-Id",
+      "extra_headers": {
+        "User-Agent": "llm-vul4c-research/1.0"
+      },
+      "timeout_seconds": 300,
+      "extra_body": {
+        "reasoning_effort": "off"
+      }
+    },
+    {
+      "name": "qwen3.8-max-goat",
+      "provider": "openai_compatible",
+      "enabled": true,
+      "base_url": "https://api.commandcode.ai/provider/v1",
+      "model": "Qwen/Qwen3.8-Max-0902",
+      "api_key_env": "COMMANDCODE_API_KEY",
+      "session_header": "CommandCode-Session-Id",
+      "extra_headers": {
+        "User-Agent": "llm-vul4c-research/1.0"
+      },
+      "timeout_seconds": 300,
+      "extra_body": {
+        "reasoning_effort": "off"
+      }
+    }
+  ]
+}
