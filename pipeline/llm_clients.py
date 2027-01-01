@@ -30,6 +30,7 @@ import json
 import logging
 import os
 import time
+import uuid
 from typing import Any, Callable, Dict, List, Optional
 import urllib.error
 import urllib.request
@@ -358,6 +359,10 @@ class OpenAICompatibleClient(_HTTPClient):
             body["temperature"] = temperature
         body.update(self.spec.get("extra_body", {}))
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+        headers.update(self.spec.get("extra_headers", {}))
+        if self.spec.get("session_header"):
+            # Command Code refuses requests without a conversation id. Every prompt is its own conversation.
+            headers[self.spec["session_header"]] = str(uuid.uuid4())
         data = self._request(f"{self.base_url}/chat/completions", headers, body)
         choice = (data.get("choices") or [{}])[0]
         # Routers such as OpenRouter can answer HTTP 200 with an error inside. Raise, so the record
@@ -367,13 +372,17 @@ class OpenAICompatibleClient(_HTTPClient):
             raise LLMClientError(f"API returned an error: {json.dumps(problem or data)[:500]}")
         usage = data.get("usage") or {}
         reason = choice.get("finish_reason") or "stop"
+        message = choice.get("message") or {}
+        # Some hosts return the reasoning text but do not count its tokens.
+        reasoning_text = message.get("reasoning_content") or message.get("reasoning") or ""
         return GenerationResult(
-            text=(choice.get("message") or {}).get("content") or "",
+            text=message.get("content") or "",
             prompt_tokens=usage.get("prompt_tokens"),
             completion_tokens=usage.get("completion_tokens"),
             finish_reason="length" if reason == "length" else "stop",
             raw={"finish_reason": reason, "model": data.get("model"), "provider": data.get("provider"),
                  "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+                 "reasoning_chars": len(reasoning_text) or None,
                  "cost": usage.get("cost")},
         )
 
