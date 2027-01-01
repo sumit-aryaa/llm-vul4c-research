@@ -247,3 +247,27 @@ python3 pipeline/run_experiment.py --config $C --stage generate --benchmark-root
 ```
 
 Check after the first command: in `results/deepseek_v4_pro/generations.jsonl` the `served` field should name the DeepSeek provider and show 0 reasoning tokens, and no record should have `finish_reason` "error". Then run `--stage evaluate` and `--stage report` on the Docker machine. `config/deepseek_pass5.json` does the same with five repair attempts per case.
+
+## Large models through Command Code GOAT (`config/goat.json`)
+
+An alternative to OpenRouter for DeepSeek V4 Pro, Mistral Large 4 and Qwen3.8 Max (0902). Status on 1 January 2027: tested only against a local stand-in server, not with a real key.
+
+Before paying, ask Command Code whether scripted research use is allowed: their terms restrict automated requests, although the plan includes API access.
+
+```bash
+read -rs COMMANDCODE_API_KEY && export COMMANDCODE_API_KEY     # paste the key, press Enter; it is not shown
+C=config/goat.json
+python3 scripts/probe_api_models.py --config $C                                                          # at most 7 tiny requests per model
+python3 pipeline/run_experiment.py --config $C --stage generate --max-cases 3 --benchmark-root "$BENCH"   # 9 requests per model
+python3 pipeline/run_experiment.py --config $C --stage generate --benchmark-root "$BENCH"                 # the rest
+```
+
+**Stop after the probe unless the line "as in config" says `off` for each model you want to run.** The configs send `reasoning_effort: "off"`, but public sources disagree on whether the service accepts it. If another setting works, put it in `extra_body` in both GOAT configs. If a model always reasons, leave it out or run it elsewhere: the Qwen2.5-Coder results are without reasoning.
+
+Differences from the OpenRouter setup, to report in the paper:
+
+- The DeepSeek and Mistral model names have no version date, and the service does not let us choose the host. Record the run dates and the `served` model name.
+- The service does not say what it charges per request, so check the cost on its usage page.
+- Requests can be refused by its content policy. These are stored as errors and asked again on the next run; count any that remain.
+
+Use one service per model. Do not mix answers from GOAT and OpenRouter under one model name. `config/goat_pass5.json` asks for five repair attempts per case.
